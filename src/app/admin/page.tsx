@@ -70,6 +70,12 @@ export default async function AdminPage() {
           <p className="mt-2 text-sm text-zinc-400">{user.email}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <a
+              href="/admin/analyst"
+              className="ui-btn-ghost inline-flex items-center px-3 py-1.5"
+            >
+              App insights
+            </a>
+            <a
               href="/admin/export/emails"
               className="ui-btn-ghost inline-flex items-center px-3 py-1.5"
             >

@@ -16,7 +16,7 @@ export function EventsEmpty() {
         <div>
           <p className="text-lg font-semibold text-white">No upcoming events</p>
           <p className="mt-2 max-w-md text-sm text-zinc-400">
-            Check back soon for new Listening Room dates and special nights.
+            Check back soon for new Listening Xperience dates and special nights.
           </p>
         </div>
       </div>

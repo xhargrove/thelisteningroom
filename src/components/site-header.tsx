@@ -28,15 +28,12 @@ export function SiteHeader() {
         >
           <Image
             src="/logo.png"
-            alt="The Listening Room"
-            width={44}
-            height={44}
-            className="h-9 w-auto sm:h-10"
+            alt="The Listening Xperience"
+            width={851}
+            height={315}
+            className="h-10 w-auto sm:h-12"
             priority
           />
-          <span className="hidden font-semibold tracking-tight text-zinc-100 sm:inline sm:text-base">
-            The Listening Room
-          </span>
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex" aria-label="Main">

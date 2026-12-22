@@ -121,7 +121,7 @@ export default async function HomePage() {
                   The Listening
                 </span>
                 <span className="mt-1 block bg-gradient-to-r from-accent to-accent-secondary bg-clip-text text-transparent">
-                  Room
+                  Xperience
                 </span>
               </h1>
 
@@ -201,14 +201,14 @@ export default async function HomePage() {
                 aria-hidden
               />
               <div className="relative aspect-square w-full max-w-md">
-                <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-accent to-accent-secondary opacity-90" />
-                <div className="absolute inset-0 flex items-center justify-center p-10">
+                <div className="absolute inset-0 rounded-3xl border border-white/10 bg-gradient-to-br from-night-card via-night-elevated to-black" />
+                <div className="absolute inset-0 flex items-center justify-center p-6 sm:p-8">
                   <Image
                     src="/logo.png"
-                    alt="The Listening Room"
-                    width={280}
-                    height={280}
-                    className="h-auto w-full max-w-[220px] object-contain drop-shadow-lg sm:max-w-[260px]"
+                    alt="The Listening Xperience"
+                    width={851}
+                    height={315}
+                    className="h-auto w-full object-contain drop-shadow-lg"
                     priority
                   />
                 </div>
@@ -236,7 +236,7 @@ export default async function HomePage() {
             Featured DJ mixes
           </h2>
           <p className="mx-auto mt-2 max-w-lg text-center text-sm text-zinc-300">
-            Handpicked sets from The Listening Room.
+            Handpicked sets from The Listening Xperience.
           </p>
 
           {!hasSupabaseConfig ? (
@@ -431,7 +431,7 @@ export default async function HomePage() {
           <article className="panel-subtle p-6">
             <h2 className="text-2xl font-semibold text-white">Submit your mix</h2>
             <p className="mt-2 text-sm text-zinc-300">
-              Send your latest set to The Listening Room team for review.
+              Send your latest set to The Listening Xperience team for review.
             </p>
             <Link
               href="/submit-mix"

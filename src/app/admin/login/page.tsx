@@ -22,7 +22,7 @@ export default function AdminLoginPage() {
         Admin sign in
       </h1>
       <p className="mt-2 text-center text-sm text-zinc-400">
-        The Listening Room — authorized users only.
+        The Listening Xperience — authorized users only.
       </p>
 
       <Suspense fallback={<LoginFormFallback />}>

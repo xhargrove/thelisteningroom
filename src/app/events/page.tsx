@@ -39,7 +39,7 @@ function EventsPageShell({ children }: { children: ReactNode }) {
             Don&apos;t miss out
           </h1>
           <p className="mx-auto max-w-2xl text-lg text-zinc-400">
-            Join us for unforgettable nights of music and community at The Listening Room.
+            Join us for unforgettable nights of music and community at The Listening Xperience.
           </p>
         </header>
         {children}

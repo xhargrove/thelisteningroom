@@ -17,7 +17,7 @@ export function PhotosEmpty() {
         <div>
           <p className="text-lg font-semibold text-white">No photo posts yet</p>
           <p className="mt-2 max-w-md text-sm text-zinc-400">
-            Check back soon for new images and carousel drops from The Listening Room.
+            Check back soon for new images and carousel drops from The Listening Xperience.
           </p>
         </div>
       </div>

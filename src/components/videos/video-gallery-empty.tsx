@@ -16,7 +16,7 @@ export function VideoGalleryEmpty() {
         <div>
           <p className="text-lg font-semibold text-white">No videos yet</p>
           <p className="mt-2 max-w-md text-sm text-zinc-400">
-            Check back after the next Listening Room — new sets will land here.
+            Check back after the next Listening Xperience — new sets will land here.
           </p>
         </div>
       </div>

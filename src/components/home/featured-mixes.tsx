@@ -34,7 +34,7 @@ export async function FeaturedMixesSection() {
           Featured mixes
         </h2>
         <p className="mx-auto mt-2 max-w-lg text-center text-sm text-zinc-400">
-          Curated picks from The Listening Room — submit yours for a chance to be featured.
+          Curated picks from The Listening Xperience — submit yours for a chance to be featured.
         </p>
 
         <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

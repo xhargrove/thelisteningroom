@@ -1,0 +1,116 @@
+import type { AnalystInsightsPayload } from "@/lib/admin/load-analyst-insights";
+
+function StatCard({ label, value }: { label: string; value: number | string }) {
+  return (
+    <div className="panel-subtle px-4 py-4 text-center sm:text-left">
+      <p className="text-2xl font-bold tabular-nums text-zinc-100 sm:text-3xl">{value}</p>
+      <p className="mt-1 text-xs leading-snug text-zinc-400">{label}</p>
+    </div>
+  );
+}
+
+function BoolRow({ label, ok }: { label: string; ok: boolean }) {
+  return (
+    <div className="flex items-center justify-between gap-4 border-b border-white/10 py-2 text-sm last:border-0">
+      <span className="text-zinc-400">{label}</span>
+      <span className={ok ? "font-medium text-emerald-400" : "font-medium text-amber-300"}>
+        {ok ? "Yes" : "No"}
+      </span>
+    </div>
+  );
+}
+
+export function AnalystInsightsPanel({ data }: { data: AnalystInsightsPayload }) {
+  const inv = data.inventory;
+  const rt = data.runtime;
+
+  return (
+    <div className="space-y-10">
+      <section>
+        <h2 className="mb-4 text-lg font-semibold text-white">Rolling activity</h2>
+        <p className="mb-4 text-sm text-zinc-500">
+          New rows in your database by window (signup emails, submissions, catalog entries).
+        </p>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <StatCard label="Emails (7d)" value={data.activity.emails7d} />
+          <StatCard label="Emails (30d)" value={data.activity.emails30d} />
+          <StatCard label="Mix submissions (7d)" value={data.activity.mixes7d} />
+          <StatCard label="Mix submissions (30d)" value={data.activity.mixes30d} />
+          <StatCard label="Videos added (7d)" value={data.activity.videos7d} />
+          <StatCard label="Videos added (30d)" value={data.activity.videos30d} />
+          <StatCard label="Photo posts created (7d)" value={data.activity.photoPosts7d} />
+          <StatCard label="Photo posts created (30d)" value={data.activity.photoPosts30d} />
+          <StatCard label="Events added (30d)" value={data.activity.eventsAdded30d} />
+        </div>
+      </section>
+
+      <section>
+        <h2 className="mb-4 text-lg font-semibold text-white">Content inventory</h2>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <StatCard label="Emails (total)" value={inv.totalEmails} />
+          <StatCard label="Mixes (total)" value={inv.totalMixes} />
+          <StatCard label="Mixes pending" value={inv.pendingMixes} />
+          <StatCard label="Mixes featured" value={inv.featuredMixes} />
+          <StatCard label="Mixes other status" value={inv.otherMixes} />
+          <StatCard label="Videos published" value={inv.publishedVideos} />
+          <StatCard label="Videos draft" value={inv.draftVideos} />
+          <StatCard label="Photos published" value={inv.publishedPhotos} />
+          <StatCard label="Photos draft" value={inv.draftPhotos} />
+          <StatCard label="Events upcoming" value={inv.upcomingEvents} />
+          <StatCard label="Events past" value={inv.pastEvents} />
+        </div>
+      </section>
+
+      <section className="grid gap-8 lg:grid-cols-2">
+        <div>
+          <h2 className="mb-3 text-lg font-semibold text-white">Deployment</h2>
+          <div className="panel-subtle divide-y divide-white/10 px-4 py-2">
+            <BoolRow label="Production build on Vercel" ok={Boolean(rt.gitSha)} />
+            <div className="flex justify-between gap-4 py-2 text-sm">
+              <span className="text-zinc-400">Environment</span>
+              <span className="font-mono text-xs text-zinc-200">{rt.vercelEnv ?? "—"}</span>
+            </div>
+            <div className="flex justify-between gap-4 py-2 text-sm">
+              <span className="text-zinc-400">Git commit</span>
+              <span className="font-mono text-xs text-zinc-200">{rt.gitSha?.slice(0, 7) ?? "—"}</span>
+            </div>
+            <div className="flex justify-between gap-4 py-2 text-sm">
+              <span className="text-zinc-400">Host</span>
+              <span className="truncate font-mono text-xs text-zinc-300">{rt.deploymentHost ?? "—"}</span>
+            </div>
+            <div className="flex justify-between gap-4 py-2 text-sm">
+              <span className="text-zinc-400">Node</span>
+              <span className="font-mono text-xs text-zinc-300">{rt.nodeEnv}</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h2 className="mb-3 text-lg font-semibold text-white">Integrations</h2>
+          <div className="panel-subtle px-4 py-2">
+            <BoolRow label="Public Supabase URL + anon key" ok={data.integrations.supabasePublicConfigured} />
+            <BoolRow label="Service role (admin writes)" ok={data.integrations.serviceRoleConfigured} />
+            <BoolRow label="Mux (optional uploads)" ok={data.integrations.muxConfigured} />
+          </div>
+          <p className="mt-3 text-xs leading-relaxed text-zinc-500">
+            Web analytics (traffic, referrers) live in your{" "}
+            <a
+              href="https://vercel.com/analytics"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent underline-offset-2 hover:underline"
+            >
+              Vercel Analytics
+            </a>{" "}
+            dashboard if enabled on the project—this page focuses on product data in Supabase.
+          </p>
+        </div>
+      </section>
+
+      <p className="text-xs text-zinc-600">
+        Snapshot generated {new Date(data.generatedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
+        .
+      </p>
+    </div>
+  );
+}

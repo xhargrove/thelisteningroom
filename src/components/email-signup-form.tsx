@@ -34,7 +34,7 @@ export function EmailSignupForm() {
           Stay in the loop
         </h2>
         <p className="mt-2 text-center text-sm text-zinc-400">
-          Get updates on mixes, events, and nights at The Listening Room.
+          Get updates on mixes, events, and nights at The Listening Xperience.
         </p>
 
         <form

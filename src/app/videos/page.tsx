@@ -34,7 +34,7 @@ function VideosPageShell({ children }: { children: ReactNode }) {
             All sets & performances
           </h1>
           <p className="mx-auto mb-2 max-w-2xl text-lg text-zinc-400">
-            Watch DJ sets and highlights from The Listening Room.
+            Watch DJ sets and highlights from The Listening Xperience.
           </p>
         </header>
         {children}

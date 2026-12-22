@@ -1,0 +1,223 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+function isoDaysAgo(days: number): string {
+  return new Date(Date.now() - days * 864e5).toISOString();
+}
+
+export type AnalystInsightsPayload = {
+  loadError: string | null;
+  generatedAt: string;
+  runtime: {
+    vercelEnv: string | null;
+    gitSha: string | null;
+    deploymentHost: string | null;
+    nodeEnv: string;
+  };
+  integrations: {
+    supabasePublicConfigured: boolean;
+    serviceRoleConfigured: boolean;
+    muxConfigured: boolean;
+  };
+  /** Rolling-window submission / creation counts */
+  activity: {
+    emails7d: number;
+    emails30d: number;
+    mixes7d: number;
+    mixes30d: number;
+    videos7d: number;
+    videos30d: number;
+    photoPosts7d: number;
+    photoPosts30d: number;
+    eventsAdded30d: number;
+  };
+  inventory: {
+    totalEmails: number;
+    totalMixes: number;
+    pendingMixes: number;
+    featuredMixes: number;
+    /** Mixes neither pending nor featured (custom statuses, etc.) */
+    otherMixes: number;
+    publishedVideos: number;
+    draftVideos: number;
+    publishedPhotos: number;
+    draftPhotos: number;
+    upcomingEvents: number;
+    pastEvents: number;
+  };
+};
+
+function emptyPayload(message: string): AnalystInsightsPayload {
+  const now = new Date().toISOString();
+  return {
+    loadError: message,
+    generatedAt: now,
+    runtime: {
+      vercelEnv: process.env.VERCEL_ENV ?? null,
+      gitSha: process.env.VERCEL_GIT_COMMIT_SHA ?? null,
+      deploymentHost: process.env.VERCEL_URL ?? null,
+      nodeEnv: process.env.NODE_ENV ?? "development",
+    },
+    integrations: {
+      supabasePublicConfigured: Boolean(
+        process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() &&
+          process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim(),
+      ),
+      serviceRoleConfigured: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()),
+      muxConfigured: Boolean(
+        process.env.MUX_TOKEN_ID?.trim() && process.env.MUX_TOKEN_SECRET?.trim(),
+      ),
+    },
+    activity: {
+      emails7d: 0,
+      emails30d: 0,
+      mixes7d: 0,
+      mixes30d: 0,
+      videos7d: 0,
+      videos30d: 0,
+      photoPosts7d: 0,
+      photoPosts30d: 0,
+      eventsAdded30d: 0,
+    },
+    inventory: {
+      totalEmails: 0,
+      totalMixes: 0,
+      pendingMixes: 0,
+      featuredMixes: 0,
+      otherMixes: 0,
+      publishedVideos: 0,
+      draftVideos: 0,
+      publishedPhotos: 0,
+      draftPhotos: 0,
+      upcomingEvents: 0,
+      pastEvents: 0,
+    },
+  };
+}
+
+export async function loadAnalystInsights(
+  supabase: SupabaseClient,
+): Promise<AnalystInsightsPayload> {
+  const nowIso = new Date().toISOString();
+  const d7 = isoDaysAgo(7);
+  const d30 = isoDaysAgo(30);
+
+  const [
+    emailsRes,
+    emails7Res,
+    emails30Res,
+    mixesRes,
+    mixes7Res,
+    mixes30Res,
+    pendingRes,
+    featuredRes,
+    videosPubRes,
+    videosDraftRes,
+    videos7Res,
+    videos30Res,
+    photosPubRes,
+    photosDraftRes,
+    photos7Res,
+    photos30Res,
+    upcomingEvRes,
+    pastEvRes,
+    eventsCreated30Res,
+  ] = await Promise.all([
+    supabase.from("emails").select("*", { count: "exact", head: true }),
+    supabase.from("emails").select("*", { count: "exact", head: true }).gte("created_at", d7),
+    supabase.from("emails").select("*", { count: "exact", head: true }).gte("created_at", d30),
+    supabase.from("dj_mixes").select("*", { count: "exact", head: true }),
+    supabase.from("dj_mixes").select("*", { count: "exact", head: true }).gte("created_at", d7),
+    supabase.from("dj_mixes").select("*", { count: "exact", head: true }).gte("created_at", d30),
+    supabase.from("dj_mixes").select("*", { count: "exact", head: true }).eq("status", "pending"),
+    supabase.from("dj_mixes").select("*", { count: "exact", head: true }).eq("status", "featured"),
+    supabase.from("videos").select("*", { count: "exact", head: true }).eq("published", true),
+    supabase.from("videos").select("*", { count: "exact", head: true }).eq("published", false),
+    supabase.from("videos").select("*", { count: "exact", head: true }).gte("created_at", d7),
+    supabase.from("videos").select("*", { count: "exact", head: true }).gte("created_at", d30),
+    supabase.from("photos").select("*", { count: "exact", head: true }).eq("published", true),
+    supabase.from("photos").select("*", { count: "exact", head: true }).eq("published", false),
+    supabase.from("photos").select("*", { count: "exact", head: true }).gte("created_at", d7),
+    supabase.from("photos").select("*", { count: "exact", head: true }).gte("created_at", d30),
+    supabase.from("events").select("*", { count: "exact", head: true }).gte("event_date", nowIso),
+    supabase.from("events").select("*", { count: "exact", head: true }).lt("event_date", nowIso),
+    supabase.from("events").select("*", { count: "exact", head: true }).gte("created_at", d30),
+  ]);
+
+  const errs = [
+    emailsRes.error,
+    emails7Res.error,
+    emails30Res.error,
+    mixesRes.error,
+    mixes7Res.error,
+    mixes30Res.error,
+    pendingRes.error,
+    featuredRes.error,
+    videosPubRes.error,
+    videosDraftRes.error,
+    videos7Res.error,
+    videos30Res.error,
+    photosPubRes.error,
+    photosDraftRes.error,
+    photos7Res.error,
+    photos30Res.error,
+    upcomingEvRes.error,
+    pastEvRes.error,
+    eventsCreated30Res.error,
+  ].filter(Boolean);
+
+  if (errs.length > 0) {
+    return emptyPayload(
+      errs[0]?.message ??
+        "Could not load analyst metrics. Check Supabase connection and RLS policies.",
+    );
+  }
+
+  const totalMixes = mixesRes.count ?? 0;
+  const pendingMixes = pendingRes.count ?? 0;
+  const featuredMixes = featuredRes.count ?? 0;
+
+  return {
+    loadError: null,
+    generatedAt: nowIso,
+    runtime: {
+      vercelEnv: process.env.VERCEL_ENV ?? null,
+      gitSha: process.env.VERCEL_GIT_COMMIT_SHA ?? null,
+      deploymentHost: process.env.VERCEL_URL ?? null,
+      nodeEnv: process.env.NODE_ENV ?? "development",
+    },
+    integrations: {
+      supabasePublicConfigured: Boolean(
+        process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() &&
+          process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim(),
+      ),
+      serviceRoleConfigured: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()),
+      muxConfigured: Boolean(
+        process.env.MUX_TOKEN_ID?.trim() && process.env.MUX_TOKEN_SECRET?.trim(),
+      ),
+    },
+    activity: {
+      emails7d: emails7Res.count ?? 0,
+      emails30d: emails30Res.count ?? 0,
+      mixes7d: mixes7Res.count ?? 0,
+      mixes30d: mixes30Res.count ?? 0,
+      videos7d: videos7Res.count ?? 0,
+      videos30d: videos30Res.count ?? 0,
+      photoPosts7d: photos7Res.count ?? 0,
+      photoPosts30d: photos30Res.count ?? 0,
+      eventsAdded30d: eventsCreated30Res.count ?? 0,
+    },
+    inventory: {
+      totalEmails: emailsRes.count ?? 0,
+      totalMixes,
+      pendingMixes,
+      featuredMixes,
+      otherMixes: Math.max(0, totalMixes - pendingMixes - featuredMixes),
+      publishedVideos: videosPubRes.count ?? 0,
+      draftVideos: videosDraftRes.count ?? 0,
+      publishedPhotos: photosPubRes.count ?? 0,
+      draftPhotos: photosDraftRes.count ?? 0,
+      upcomingEvents: upcomingEvRes.count ?? 0,
+      pastEvents: pastEvRes.count ?? 0,
+    },
+  };
+}

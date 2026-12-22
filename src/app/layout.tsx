@@ -23,29 +23,29 @@ const siteUrl =
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "The Listening Room",
-    template: "%s · The Listening Room",
+    default: "The Listening Xperience",
+    template: "%s · The Listening Xperience",
   },
   description: siteDescription,
   openGraph: {
-    title: "The Listening Room",
+    title: "The Listening Xperience",
     description: siteDescription,
     url: siteUrl,
-    siteName: "The Listening Room",
+    siteName: "The Listening Xperience",
     locale: "en_US",
     type: "website",
     images: [
       {
         url: "/logo.png",
-        width: 819,
-        height: 1024,
-        alt: "The Listening Room",
+        width: 851,
+        height: 315,
+        alt: "The Listening Xperience",
       },
     ],
   },
   twitter: {
     card: "summary",
-    title: "The Listening Room",
+    title: "The Listening Xperience",
     description: siteDescription,
     images: ["/logo.png"],
   },
