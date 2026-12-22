@@ -4,7 +4,7 @@ const links = [
   { href: "#videos", label: "Videos" },
   { href: "#photos", label: "Photos" },
   { href: "#events", label: "Events" },
-  { href: "/admin/merch", label: "Merch" },
+  { href: "/admin/merch", label: "TLX Store" },
   { href: "/admin/qr", label: "QR codes" },
 ];
 

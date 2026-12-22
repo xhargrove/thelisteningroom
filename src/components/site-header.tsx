@@ -12,7 +12,7 @@ const nav = [
   { href: "/videos", label: "Videos" },
   { href: "/photos", label: "Photos" },
   { href: "/events", label: "Events" },
-  { href: "/merch", label: "Merch" },
+  { href: "/merch", label: "TLX Store" },
   { href: "/admin", label: "Admin" },
 ] as const;
 

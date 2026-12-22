@@ -79,7 +79,7 @@ export default async function AdminPage() {
               href="/admin/merch"
               className="ui-btn-ghost inline-flex items-center px-3 py-1.5"
             >
-              Merch
+              TLX Store
             </a>
             <a
               href="/admin/qr"

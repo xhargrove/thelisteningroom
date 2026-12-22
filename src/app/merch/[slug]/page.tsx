@@ -14,10 +14,10 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = await loadProductBySlug(slug);
-  if (!product) return { title: "Merch" };
+  if (!product) return { title: "TLX Store" };
   return {
     title: product.name,
-    description: product.description ?? `${product.name} — The Listening Xperience merch.`,
+    description: product.description ?? `${product.name} — The Listening Xperience, TLX Store.`,
     openGraph: {
       title: product.name,
       description: product.description ?? undefined,
@@ -55,7 +55,7 @@ export default async function ProductPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <Link href="/merch" className="text-sm text-zinc-400 hover:text-white">
-        ← All merch
+        ← TLX Store
       </Link>
       <div className="mt-6 grid gap-10 md:grid-cols-2">
         <ImageGallery images={product.images} alt={product.name} />

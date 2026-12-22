@@ -2,7 +2,7 @@
 
 import { cartCount, useCart } from "@/lib/merch/cart";
 
-/** Small count badge shown next to the Merch nav label. */
+/** Small count badge shown next to the TLX Store nav label. */
 export function CartBadge() {
   const count = cartCount(useCart());
   if (count === 0) return null;

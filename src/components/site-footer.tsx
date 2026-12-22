@@ -12,7 +12,7 @@ export function SiteFooter() {
             Events
           </Link>
           <Link href="/merch" className="transition hover:text-white">
-            Merch
+            TLX Store
           </Link>
           <Link href="/submit-mix" className="transition hover:text-white">
             Submit mix

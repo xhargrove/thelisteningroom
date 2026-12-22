@@ -24,7 +24,7 @@ export function CartView({ shippingCents }: { shippingCents: number }) {
       <div className="panel mx-auto max-w-xl p-8 text-center">
         <p className="text-zinc-300">Your cart is empty.</p>
         <Link href="/merch" className="ui-btn-primary mt-5 inline-block">
-          Browse merch
+          Browse the TLX Store
         </Link>
       </div>
     );

@@ -4,8 +4,8 @@ import { ProductCard } from "@/components/merch/product-card";
 import { loadActiveProducts } from "@/lib/merch/catalog";
 
 export const metadata: Metadata = {
-  title: "Merch",
-  description: "Official The Listening Xperience merch. Ship it to you or pick it up at an event.",
+  title: "TLX Store",
+  description: "The official The Listening Xperience store. Ship it to you or pick it up at an event.",
 };
 
 export const dynamic = "force-dynamic";
@@ -22,7 +22,7 @@ export default async function MerchPage() {
       <div className="relative mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
         <header className="mb-12 text-center sm:mb-14">
           <h1 className="mb-4 text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
-            Merch
+            TLX Store
           </h1>
           <p className="mx-auto max-w-2xl text-lg text-zinc-400">
             Rep The Listening Xperience. Have it shipped, or pick it up free at an upcoming event.

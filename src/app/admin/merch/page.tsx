@@ -13,7 +13,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceRoleClient } from "@/lib/supabase/service";
 
 export const metadata: Metadata = {
-  title: "Merch · Admin",
+  title: "TLX Store · Admin",
   robots: { index: false, follow: false },
 };
 
@@ -84,7 +84,7 @@ export default async function AdminMerchPage() {
               ← Dashboard
             </Link>
           </nav>
-          <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Merch</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">TLX Store</h1>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-zinc-400">
             Manage products, sizes and stock, then fulfill orders (shipped or event pickup).
           </p>
@@ -95,7 +95,7 @@ export default async function AdminMerchPage() {
 
       {loadError ? (
         <p className="mt-8 rounded-lg border border-amber-500/30 bg-amber-950/25 px-4 py-3 text-sm text-amber-100">
-          Could not load merch data: {loadError}. Run the migration{" "}
+          Could not load TLX Store data: {loadError}. Run the migration{" "}
           <code>supabase/migrations/20260501190000_merch_store.sql</code> in Supabase if you haven&apos;t.
         </p>
       ) : null}

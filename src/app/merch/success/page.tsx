@@ -42,7 +42,7 @@ export default async function MerchSuccessPage({ searchParams }: Props) {
       </p>
       {email ? <p className="mt-2 text-sm text-zinc-400">Receipt sent to {email}.</p> : null}
       <Link href="/merch" className="ui-btn-primary mt-8 inline-block">
-        Back to merch
+        Back to the TLX Store
       </Link>
     </div>
   );
