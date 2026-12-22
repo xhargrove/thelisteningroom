@@ -7,7 +7,8 @@
     "dev:webpack": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "stripe:listen": "bash -c 'set -a; . ./.env; set +a; \"$HOME/.local/bin/stripe\" listen --api-key \"$STRIPE_SECRET_KEY\" --events checkout.session.completed,checkout.session.async_payment_succeeded,charge.refunded --forward-to localhost:3000/api/stripe/webhook'"
   },
   "dependencies": {
     "@supabase/ssr": "^0.6.1",
