@@ -1,7 +1,13 @@
 "use server";
 
 import type Stripe from "stripe";
-import { getShippingFlatCents, getSiteUrl, getStripe, isStripeConfigured } from "@/lib/stripe/client";
+import {
+  getShippingFlatCents,
+  getSiteUrl,
+  getStripe,
+  isStripeConfigured,
+  isStripeTaxEnabled,
+} from "@/lib/stripe/client";
 import { hasSupabasePublicConfig } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -67,6 +73,7 @@ export async function createCheckoutSession(
     return { ok: false, error: "Some items in your cart are no longer available." };
   }
 
+  const taxOn = isStripeTaxEnabled();
   const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [];
   const metaParts: string[] = [];
   const currency = products[0].currency.toLowerCase();
@@ -100,9 +107,13 @@ export async function createCheckoutSession(
       price_data: {
         currency,
         unit_amount: product.price_cents,
+        // Prices are pre-tax; Stripe Tax adds sales tax on top at checkout.
+        ...(taxOn ? { tax_behavior: "exclusive" as const } : {}),
         product_data: {
           name: `${product.name} — ${variant.label}`,
           ...(images[0] ? { images: [images[0]] } : {}),
+          // General - Tangible Goods. Swap for a more specific code (e.g. clothing) if desired.
+          ...(taxOn ? { tax_code: "txcd_99999999" } : {}),
         },
       },
     });
@@ -115,7 +126,10 @@ export async function createCheckoutSession(
     line_items: lineItems,
     success_url: `${site}/merch/success?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${site}/merch/cart`,
-    integration_identifier: "tlx-merch-checkout-kqzvmpra",
+    ui_mode: "hosted_page",
+    origin_context: "web",
+    integration_identifier: "hosted_web_0001",
+    ...(taxOn ? { automatic_tax: { enabled: true } } : {}),
     metadata: {
       fulfillment,
       items: metaParts.join(","),
@@ -129,11 +143,16 @@ export async function createCheckoutSession(
                 type: "fixed_amount",
                 display_name: "Standard shipping (US)",
                 fixed_amount: { amount: getShippingFlatCents(), currency },
+                ...(taxOn
+                  ? { tax_behavior: "exclusive" as const, tax_code: "txcd_92010001" } // Shipping
+                  : {}),
               },
             },
           ],
         }
       : {
+          // No shipping address for pickup, so Stripe Tax needs a billing address to place the sale.
+          ...(taxOn ? { billing_address_collection: "required" as const } : {}),
           custom_text: {
             submit: {
               message:

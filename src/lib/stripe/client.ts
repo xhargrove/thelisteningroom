@@ -26,6 +26,14 @@ export function getStripeWebhookSecret(): string {
   return secret;
 }
 
+/**
+ * Stripe Tax. Turn on only after Stripe Tax is activated in the Dashboard (head office address +
+ * registrations). Otherwise Checkout Session creation fails.
+ */
+export function isStripeTaxEnabled(): boolean {
+  return process.env.STRIPE_TAX_ENABLED?.trim().toLowerCase() === "true";
+}
+
 /** Flat US shipping rate in cents (default $6.00). */
 export function getShippingFlatCents(): number {
   const raw = Number(process.env.MERCH_SHIPPING_FLAT_CENTS);
