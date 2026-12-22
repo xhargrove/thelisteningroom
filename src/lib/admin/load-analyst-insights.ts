@@ -44,7 +44,65 @@ export type AnalystInsightsPayload = {
     upcomingEvents: number;
     pastEvents: number;
   };
+  /** Mailing-list attribution (needs the emails enrichment migration; empty until applied). */
+  signups: {
+    bySource: { source: string; total: number; last30d: number }[];
+    withPhone: number;
+    smsOptIns: number;
+    /** False when the enrichment columns are not in the database yet. */
+    enrichmentAvailable: boolean;
+  };
 };
+
+const EMPTY_SIGNUPS: AnalystInsightsPayload["signups"] = {
+  bySource: [],
+  withPhone: 0,
+  smsOptIns: 0,
+  enrichmentAvailable: false,
+};
+
+async function loadSignupBreakdown(
+  supabase: SupabaseClient,
+  d30: string,
+): Promise<AnalystInsightsPayload["signups"]> {
+  const { data, error } = await supabase
+    .from("emails")
+    .select("source, phone, sms_opt_in, created_at")
+    .order("created_at", { ascending: false })
+    .limit(10000);
+
+  if (error || !data) {
+    return EMPTY_SIGNUPS;
+  }
+
+  const bySource = new Map<string, { total: number; last30d: number }>();
+  let withPhone = 0;
+  let smsOptIns = 0;
+
+  for (const row of data as {
+    source: string | null;
+    phone: string | null;
+    sms_opt_in: boolean | null;
+    created_at: string;
+  }[]) {
+    const key = row.source?.trim() || "unknown";
+    const entry = bySource.get(key) ?? { total: 0, last30d: 0 };
+    entry.total += 1;
+    if (row.created_at >= d30) entry.last30d += 1;
+    bySource.set(key, entry);
+    if (row.phone) withPhone += 1;
+    if (row.sms_opt_in) smsOptIns += 1;
+  }
+
+  return {
+    bySource: Array.from(bySource, ([source, v]) => ({ source, ...v })).sort(
+      (a, b) => b.total - a.total,
+    ),
+    withPhone,
+    smsOptIns,
+    enrichmentAvailable: true,
+  };
+}
 
 function emptyPayload(message: string): AnalystInsightsPayload {
   const now = new Date().toISOString();
@@ -91,6 +149,7 @@ function emptyPayload(message: string): AnalystInsightsPayload {
       upcomingEvents: 0,
       pastEvents: 0,
     },
+    signups: EMPTY_SIGNUPS,
   };
 }
 
@@ -121,6 +180,7 @@ export async function loadAnalystInsights(
     upcomingEvRes,
     pastEvRes,
     eventsCreated30Res,
+    signups,
   ] = await Promise.all([
     supabase.from("emails").select("*", { count: "exact", head: true }),
     supabase.from("emails").select("*", { count: "exact", head: true }).gte("created_at", d7),
@@ -141,6 +201,7 @@ export async function loadAnalystInsights(
     supabase.from("events").select("*", { count: "exact", head: true }).gte("event_date", nowIso),
     supabase.from("events").select("*", { count: "exact", head: true }).lt("event_date", nowIso),
     supabase.from("events").select("*", { count: "exact", head: true }).gte("created_at", d30),
+    loadSignupBreakdown(supabase, d30),
   ]);
 
   const errs = [
@@ -219,5 +280,6 @@ export async function loadAnalystInsights(
       upcomingEvents: upcomingEvRes.count ?? 0,
       pastEvents: pastEvRes.count ?? 0,
     },
+    signups,
   };
 }

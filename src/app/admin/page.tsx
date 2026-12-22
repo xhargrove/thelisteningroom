@@ -76,6 +76,12 @@ export default async function AdminPage() {
               App insights
             </a>
             <a
+              href="/admin/qr"
+              className="ui-btn-ghost inline-flex items-center px-3 py-1.5"
+            >
+              Signup QR codes
+            </a>
+            <a
               href="/admin/export/emails"
               className="ui-btn-ghost inline-flex items-center px-3 py-1.5"
             >

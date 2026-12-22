@@ -61,6 +61,53 @@ export function AnalystInsightsPanel({ data }: { data: AnalystInsightsPayload })
         </div>
       </section>
 
+      <section>
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <h2 className="text-lg font-semibold text-white">Signups by source</h2>
+          <a href="/admin/qr" className="ui-btn-ghost px-3 py-1.5 text-xs">
+            Make a QR code
+          </a>
+        </div>
+        {data.signups.enrichmentAvailable ? (
+          <>
+            <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <StatCard label="Signups with phone" value={data.signups.withPhone} />
+              <StatCard label="SMS opt-ins" value={data.signups.smsOptIns} />
+              <StatCard label="Sources tracked" value={data.signups.bySource.length} />
+            </div>
+            {data.signups.bySource.length === 0 ? (
+              <p className="text-sm text-zinc-500">No signups yet.</p>
+            ) : (
+              <div className="panel-subtle overflow-x-auto px-4 py-2">
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-white/10 text-xs uppercase tracking-wide text-zinc-400">
+                      <th className="py-2 pr-4 font-medium">Source</th>
+                      <th className="py-2 pr-4 text-right font-medium">Last 30d</th>
+                      <th className="py-2 text-right font-medium">All time</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/10">
+                    {data.signups.bySource.map((row) => (
+                      <tr key={row.source} className="text-zinc-300">
+                        <td className="py-2 pr-4 font-mono text-xs">{row.source}</td>
+                        <td className="py-2 pr-4 text-right tabular-nums">{row.last30d}</td>
+                        <td className="py-2 text-right tabular-nums">{row.total}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </>
+        ) : (
+          <p className="rounded-lg border border-amber-500/30 bg-amber-950/25 px-4 py-3 text-sm text-amber-100">
+            Source tracking needs the <code>emails</code> enrichment migration. Apply{" "}
+            <code>20260501170000_emails_signup_enrichment.sql</code> in Supabase to enable it.
+          </p>
+        )}
+      </section>
+
       <section className="grid gap-8 lg:grid-cols-2">
         <div>
           <h2 className="mb-3 text-lg font-semibold text-white">Deployment</h2>

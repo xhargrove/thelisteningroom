@@ -46,12 +46,16 @@ export function DashboardTables({
         description="Newsletter and signup addresses."
       >
         <TableShell empty={emails.length === 0}>
-          <table className="min-w-[640px] w-full text-left text-sm">
+          <table className="min-w-[1020px] w-full text-left text-sm">
             <thead>
               <tr className="border-b border-white/10 text-xs uppercase tracking-wide text-zinc-400">
                 <th className="pb-3 pr-4 font-medium">Name</th>
                 <th className="pb-3 pr-4 font-medium">Email</th>
                 <th className="pb-3 pr-4 font-medium">Role</th>
+                <th className="pb-3 pr-4 font-medium">Source</th>
+                <th className="pb-3 pr-4 font-medium">Phone</th>
+                <th className="pb-3 pr-4 font-medium">City / ZIP</th>
+                <th className="pb-3 pr-4 font-medium">Interests</th>
                 <th className="pb-3 font-medium">Signed up</th>
               </tr>
             </thead>
@@ -65,6 +69,25 @@ export function DashboardTables({
                     </a>
                   </td>
                   <td className="py-3 pr-4 align-top">{row.role}</td>
+                  <td className="py-3 pr-4 align-top text-zinc-400">{row.source ?? "—"}</td>
+                  <td className="whitespace-nowrap py-3 pr-4 align-top text-zinc-400">
+                    {row.phone ? (
+                      <>
+                        {row.phone}
+                        {row.sms_opt_in ? (
+                          <span className="ml-2 rounded-full border border-emerald-500/30 px-1.5 py-0.5 text-[10px] text-emerald-300">
+                            SMS
+                          </span>
+                        ) : null}
+                      </>
+                    ) : (
+                      "—"
+                    )}
+                  </td>
+                  <td className="py-3 pr-4 align-top text-zinc-400">{row.city ?? "—"}</td>
+                  <td className="py-3 pr-4 align-top text-zinc-400">
+                    {row.interests && row.interests.length > 0 ? row.interests.join(", ") : "—"}
+                  </td>
                   <td className="whitespace-nowrap py-3 align-top text-zinc-500">
                     {formatAdminDateTime(row.created_at)}
                   </td>

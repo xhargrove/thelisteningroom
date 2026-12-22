@@ -4,6 +4,7 @@ const links = [
   { href: "#videos", label: "Videos" },
   { href: "#photos", label: "Photos" },
   { href: "#events", label: "Events" },
+  { href: "/admin/qr", label: "QR codes" },
 ];
 
 export function DashboardNav() {

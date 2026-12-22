@@ -4,13 +4,18 @@ import type { TableRow } from "@/types/database";
 
 type EmailRow = TableRow<"emails">;
 
-const EMAIL_COLUMNS: readonly (keyof EmailRow)[] = [
+const EMAIL_COLUMNS = [
   "id",
   "name",
   "email",
   "role",
+  "source",
+  "phone",
+  "sms_opt_in",
+  "city",
+  "interests",
   "created_at",
-];
+] as const;
 
 export async function GET() {
   try {
@@ -24,7 +29,20 @@ export async function GET() {
       return new Response(error.message, { status: 500 });
     }
 
-    const csv = buildCsv((data ?? []) as EmailRow[], EMAIL_COLUMNS);
+    const rows = ((data ?? []) as EmailRow[]).map((row) => ({
+      id: row.id,
+      name: row.name,
+      email: row.email,
+      role: row.role,
+      source: row.source ?? "",
+      phone: row.phone ?? "",
+      sms_opt_in: row.sms_opt_in ?? false,
+      city: row.city ?? "",
+      interests: Array.isArray(row.interests) ? row.interests.join("; ") : "",
+      created_at: row.created_at,
+    }));
+
+    const csv = buildCsv(rows, EMAIL_COLUMNS);
     return csvResponse("emails.csv", csv);
   } catch {
     return new Response("Unauthorized", { status: 401 });

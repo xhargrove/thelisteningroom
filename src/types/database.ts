@@ -62,6 +62,11 @@ export interface Database {
           name: string;
           email: string;
           role: string;
+          source: string | null;
+          phone: string | null;
+          sms_opt_in: boolean;
+          city: string | null;
+          interests: string[];
           created_at: string;
         };
         Insert: {
@@ -69,6 +74,11 @@ export interface Database {
           name: string;
           email: string;
           role: string;
+          source?: string | null;
+          phone?: string | null;
+          sms_opt_in?: boolean;
+          city?: string | null;
+          interests?: string[];
           created_at?: string;
         };
         Update: {
@@ -76,6 +86,11 @@ export interface Database {
           name?: string;
           email?: string;
           role?: string;
+          source?: string | null;
+          phone?: string | null;
+          sms_opt_in?: boolean;
+          city?: string | null;
+          interests?: string[];
           created_at?: string;
         };
         Relationships: [];
