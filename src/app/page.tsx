@@ -173,7 +173,7 @@ export default async function HomePage() {
                 </div>
                 <div>
                   <div className="bg-gradient-to-r from-accent to-accent-secondary bg-clip-text text-3xl font-bold text-transparent">
-                    50K+
+                    1M+
                   </div>
                   <div className="mt-1 text-sm text-zinc-500">Views</div>
                 </div>
