@@ -76,6 +76,12 @@ export default async function AdminPage() {
               App insights
             </a>
             <a
+              href="/admin/merch"
+              className="ui-btn-ghost inline-flex items-center px-3 py-1.5"
+            >
+              Merch
+            </a>
+            <a
               href="/admin/qr"
               className="ui-btn-ghost inline-flex items-center px-3 py-1.5"
             >

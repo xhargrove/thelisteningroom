@@ -52,6 +52,15 @@ export type AnalystInsightsPayload = {
     /** False when the enrichment columns are not in the database yet. */
     enrichmentAvailable: boolean;
   };
+  /** Merch store sales (needs the merch migration; unavailable until applied). */
+  merch: {
+    available: boolean;
+    orders7d: number;
+    orders30d: number;
+    revenue7dCents: number;
+    revenue30dCents: number;
+    openOrders: number;
+  };
 };
 
 const EMPTY_SIGNUPS: AnalystInsightsPayload["signups"] = {
@@ -60,6 +69,53 @@ const EMPTY_SIGNUPS: AnalystInsightsPayload["signups"] = {
   smsOptIns: 0,
   enrichmentAvailable: false,
 };
+
+const EMPTY_MERCH: AnalystInsightsPayload["merch"] = {
+  available: false,
+  orders7d: 0,
+  orders30d: 0,
+  revenue7dCents: 0,
+  revenue30dCents: 0,
+  openOrders: 0,
+};
+
+async function loadMerchStats(
+  supabase: SupabaseClient,
+  d7: string,
+  d30: string,
+): Promise<AnalystInsightsPayload["merch"]> {
+  const { data, error } = await supabase
+    .from("orders")
+    .select("amount_total, status, created_at")
+    .gte("created_at", d30);
+  const open = await supabase
+    .from("orders")
+    .select("*", { count: "exact", head: true })
+    .eq("status", "paid");
+  if (error || !data) return EMPTY_MERCH;
+
+  let orders7d = 0;
+  let revenue7dCents = 0;
+  let revenue30dCents = 0;
+  let orders30d = 0;
+  for (const row of data as { amount_total: number; status: string; created_at: string }[]) {
+    if (row.status === "refunded") continue;
+    orders30d += 1;
+    revenue30dCents += row.amount_total;
+    if (row.created_at >= d7) {
+      orders7d += 1;
+      revenue7dCents += row.amount_total;
+    }
+  }
+  return {
+    available: true,
+    orders7d,
+    orders30d,
+    revenue7dCents,
+    revenue30dCents,
+    openOrders: open.count ?? 0,
+  };
+}
 
 async function loadSignupBreakdown(
   supabase: SupabaseClient,
@@ -150,6 +206,7 @@ function emptyPayload(message: string): AnalystInsightsPayload {
       pastEvents: 0,
     },
     signups: EMPTY_SIGNUPS,
+    merch: EMPTY_MERCH,
   };
 }
 
@@ -181,6 +238,7 @@ export async function loadAnalystInsights(
     pastEvRes,
     eventsCreated30Res,
     signups,
+    merch,
   ] = await Promise.all([
     supabase.from("emails").select("*", { count: "exact", head: true }),
     supabase.from("emails").select("*", { count: "exact", head: true }).gte("created_at", d7),
@@ -202,6 +260,7 @@ export async function loadAnalystInsights(
     supabase.from("events").select("*", { count: "exact", head: true }).lt("event_date", nowIso),
     supabase.from("events").select("*", { count: "exact", head: true }).gte("created_at", d30),
     loadSignupBreakdown(supabase, d30),
+    loadMerchStats(supabase, d7, d30),
   ]);
 
   const errs = [
@@ -281,5 +340,6 @@ export async function loadAnalystInsights(
       pastEvents: pastEvRes.count ?? 0,
     },
     signups,
+    merch,
   };
 }

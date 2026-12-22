@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { CartBadge } from "@/components/merch/cart-link";
 
 const nav = [
   { href: "/", label: "Home" },
@@ -11,6 +12,7 @@ const nav = [
   { href: "/videos", label: "Videos" },
   { href: "/photos", label: "Photos" },
   { href: "/events", label: "Events" },
+  { href: "/merch", label: "Merch" },
   { href: "/admin", label: "Admin" },
 ] as const;
 
@@ -38,7 +40,7 @@ export function SiteHeader() {
 
         <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
           {nav.map(({ href, label }) => {
-            const active = pathname === href;
+            const active = pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
             return (
               <Link
                 key={href}
@@ -50,6 +52,7 @@ export function SiteHeader() {
                 }`}
               >
                 {label}
+                {href === "/merch" ? <CartBadge /> : null}
               </Link>
             );
           })}
@@ -83,7 +86,7 @@ export function SiteHeader() {
         >
           <ul className="flex flex-col gap-1">
             {nav.map(({ href, label }) => {
-              const active = pathname === href;
+              const active = pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
               return (
                 <li key={href}>
                   <Link
@@ -96,6 +99,7 @@ export function SiteHeader() {
                     onClick={() => setOpen(false)}
                   >
                     {label}
+                    {href === "/merch" ? <CartBadge /> : null}
                   </Link>
                 </li>
               );

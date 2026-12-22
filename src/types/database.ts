@@ -191,6 +191,135 @@ export interface Database {
         };
         Relationships: [];
       };
+      products: {
+        Row: {
+          id: string;
+          slug: string;
+          name: string;
+          description: string | null;
+          price_cents: number;
+          currency: string;
+          image_urls: Json;
+          active: boolean;
+          sort_order: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          slug: string;
+          name: string;
+          description?: string | null;
+          price_cents: number;
+          currency?: string;
+          image_urls?: Json;
+          active?: boolean;
+          sort_order?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          slug?: string;
+          name?: string;
+          description?: string | null;
+          price_cents?: number;
+          currency?: string;
+          image_urls?: Json;
+          active?: boolean;
+          sort_order?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      product_variants: {
+        Row: {
+          id: string;
+          product_id: string;
+          label: string;
+          sku: string | null;
+          stock_quantity: number | null;
+          sort_order: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          product_id: string;
+          label: string;
+          sku?: string | null;
+          stock_quantity?: number | null;
+          sort_order?: number;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          product_id?: string;
+          label?: string;
+          sku?: string | null;
+          stock_quantity?: number | null;
+          sort_order?: number;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      orders: {
+        Row: {
+          id: string;
+          stripe_session_id: string;
+          stripe_payment_intent_id: string | null;
+          customer_email: string | null;
+          customer_name: string | null;
+          fulfillment_method: string;
+          shipping_address: Json | null;
+          items: Json;
+          amount_subtotal: number;
+          amount_shipping: number;
+          amount_total: number;
+          currency: string;
+          status: string;
+          oversold: boolean;
+          created_at: string;
+          fulfilled_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          stripe_session_id: string;
+          stripe_payment_intent_id?: string | null;
+          customer_email?: string | null;
+          customer_name?: string | null;
+          fulfillment_method?: string;
+          shipping_address?: Json | null;
+          items?: Json;
+          amount_subtotal?: number;
+          amount_shipping?: number;
+          amount_total?: number;
+          currency?: string;
+          status?: string;
+          oversold?: boolean;
+          created_at?: string;
+          fulfilled_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          stripe_session_id?: string;
+          stripe_payment_intent_id?: string | null;
+          customer_email?: string | null;
+          customer_name?: string | null;
+          fulfillment_method?: string;
+          shipping_address?: Json | null;
+          items?: Json;
+          amount_subtotal?: number;
+          amount_shipping?: number;
+          amount_total?: number;
+          currency?: string;
+          status?: string;
+          oversold?: boolean;
+          created_at?: string;
+          fulfilled_at?: string | null;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;

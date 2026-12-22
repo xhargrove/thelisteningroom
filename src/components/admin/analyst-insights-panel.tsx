@@ -1,3 +1,4 @@
+import { formatMoney } from "@/lib/merch/format";
 import type { AnalystInsightsPayload } from "@/lib/admin/load-analyst-insights";
 
 function StatCard({ label, value }: { label: string; value: number | string }) {
@@ -104,6 +105,24 @@ export function AnalystInsightsPanel({ data }: { data: AnalystInsightsPayload })
           <p className="rounded-lg border border-amber-500/30 bg-amber-950/25 px-4 py-3 text-sm text-amber-100">
             Source tracking needs the <code>emails</code> enrichment migration. Apply{" "}
             <code>20260501170000_emails_signup_enrichment.sql</code> in Supabase to enable it.
+          </p>
+        )}
+      </section>
+
+      <section>
+        <h2 className="mb-4 text-lg font-semibold text-white">Merch sales</h2>
+        {data.merch.available ? (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <StatCard label="Orders (7d)" value={data.merch.orders7d} />
+            <StatCard label="Orders (30d)" value={data.merch.orders30d} />
+            <StatCard label="Revenue (7d)" value={formatMoney(data.merch.revenue7dCents)} />
+            <StatCard label="Revenue (30d)" value={formatMoney(data.merch.revenue30dCents)} />
+            <StatCard label="Awaiting fulfillment" value={data.merch.openOrders} />
+          </div>
+        ) : (
+          <p className="rounded-lg border border-amber-500/30 bg-amber-950/25 px-4 py-3 text-sm text-amber-100">
+            Merch stats need the merch migration. Apply <code>20260501190000_merch_store.sql</code> in
+            Supabase to enable them.
           </p>
         )}
       </section>

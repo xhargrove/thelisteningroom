@@ -11,6 +11,9 @@ export function SiteFooter() {
           <Link href="/events" className="transition hover:text-white">
             Events
           </Link>
+          <Link href="/merch" className="transition hover:text-white">
+            Merch
+          </Link>
           <Link href="/submit-mix" className="transition hover:text-white">
             Submit mix
           </Link>
