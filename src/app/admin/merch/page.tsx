@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { redirect } from "next/navigation";
-import { AdminLogoutButton } from "@/components/admin/admin-logout-button";
+import { AdminShell } from "@/components/admin/admin-shell";
 import { MerchProductForm, type AdminProduct } from "@/components/admin/merch-product-form";
 import { MerchProductRow } from "@/components/admin/merch-product-row";
 import { OrderFulfilledButton } from "@/components/admin/order-fulfilled-button";
 import { SectionCard } from "@/components/admin/section-card";
-import { isAdminUser } from "@/lib/auth/is-admin";
+import { requireAdminPageDb } from "@/lib/admin/require-admin-page";
 import { formatMoney } from "@/lib/merch/format";
 import { coercePhotoUrls } from "@/lib/photos/media-urls";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { createSupabaseServiceRoleClient } from "@/lib/supabase/service";
 
 export const metadata: Metadata = {
   title: "TLX Store · Admin",
@@ -42,15 +38,7 @@ function formatAddress(value: unknown): string {
 }
 
 export default async function AdminMerchPage() {
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user || !isAdminUser(user)) {
-    redirect("/admin/login");
-  }
-
-  const db = createSupabaseServiceRoleClient();
+  const { user, db } = await requireAdminPageDb();
   const [productsRes, variantsRes, ordersRes] = await Promise.all([
     db.from("products").select("*").order("sort_order", { ascending: true }).order("created_at", { ascending: false }),
     db.from("product_variants").select("*").order("sort_order", { ascending: true }),
@@ -76,23 +64,11 @@ export default async function AdminMerchPage() {
   const openOrders = orders.filter((o) => o.status === "paid").length;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-      <div className="flex flex-col gap-4 border-b border-white/10 pb-8 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <nav className="mb-3 text-sm">
-            <Link href="/admin" className="text-zinc-400 transition hover:text-white">
-              ← Dashboard
-            </Link>
-          </nav>
-          <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">TLX Store</h1>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-zinc-400">
-            Manage products, sizes and stock, then fulfill orders (shipped or event pickup).
-          </p>
-          <p className="mt-1 text-sm text-zinc-500">{user.email}</p>
-        </div>
-        <AdminLogoutButton />
-      </div>
-
+    <AdminShell
+      email={user.email}
+      title="TLX Store"
+      description="Manage products, sizes and stock, then fulfill orders (shipped or event pickup)."
+    >
       {loadError ? (
         <p className="mt-8 rounded-lg border border-amber-500/30 bg-amber-950/25 px-4 py-3 text-sm text-amber-100">
           Could not load TLX Store data: {loadError}. Run the migration{" "}
@@ -199,6 +175,6 @@ export default async function AdminMerchPage() {
           )}
         </SectionCard>
       </div>
-    </div>
+    </AdminShell>
   );
 }

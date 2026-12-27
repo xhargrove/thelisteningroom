@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { isDjMixStatus } from "@/lib/dj-mixes/status";
+import { revalidateAdmin } from "@/lib/admin/revalidate-admin";
 import {
   assertAdminAccess,
   requireAdminServiceRoleClient,
@@ -210,7 +211,7 @@ export async function setVideoPublished(videoId: string, published: boolean) {
   if (error) {
     return { ok: false as const, message: error.message };
   }
-  revalidatePath("/admin");
+  revalidateAdmin("/admin/videos");
   revalidatePath("/videos");
   return { ok: true as const };
 }
@@ -317,7 +318,7 @@ export async function updateDjMix(formData: FormData) {
       return { ok: false as const, message: error.message };
     }
 
-    revalidatePath("/admin");
+    revalidateAdmin("/admin/mixes");
     revalidatePath("/");
     return { ok: true as const };
   } catch (error) {
@@ -334,7 +335,7 @@ export async function deleteMix(mixId: string) {
   if (error) {
     return { ok: false as const, message: error.message };
   }
-  revalidatePath("/admin");
+  revalidateAdmin("/admin/mixes");
   revalidatePath("/");
   return { ok: true as const };
 }
@@ -375,7 +376,7 @@ export async function createVideo(formData: FormData) {
       return { ok: false as const, message: error.message };
     }
 
-    revalidatePath("/admin");
+    revalidateAdmin("/admin/videos");
     revalidatePath("/videos");
     return { ok: true as const };
   } catch (error) {
@@ -427,7 +428,7 @@ export async function updateVideo(formData: FormData) {
       return { ok: false as const, message: error.message };
     }
 
-    revalidatePath("/admin");
+    revalidateAdmin("/admin/videos");
     revalidatePath("/videos");
     return { ok: true as const };
   } catch (error) {
@@ -445,7 +446,7 @@ export async function deleteVideo(videoId: string) {
     return { ok: false as const, message: error.message };
   }
 
-  revalidatePath("/admin");
+  revalidateAdmin("/admin/videos");
   revalidatePath("/videos");
   return { ok: true as const };
 }
@@ -486,7 +487,7 @@ export async function createPhotoPost(formData: FormData) {
       return { ok: false as const, message: error.message };
     }
 
-    revalidatePath("/admin");
+    revalidateAdmin("/admin/photos");
     revalidatePath("/photos");
     return { ok: true as const };
   } catch (error) {
@@ -538,7 +539,7 @@ export async function updatePhotoPost(formData: FormData) {
       return { ok: false as const, message: error.message };
     }
 
-    revalidatePath("/admin");
+    revalidateAdmin("/admin/photos");
     revalidatePath("/photos");
     return { ok: true as const };
   } catch (error) {
@@ -555,7 +556,7 @@ export async function deletePhotoPost(photoId: string) {
   if (error) {
     return { ok: false as const, message: error.message };
   }
-  revalidatePath("/admin");
+  revalidateAdmin("/admin/photos");
   revalidatePath("/photos");
   return { ok: true as const };
 }
@@ -605,7 +606,7 @@ export async function createEvent(formData: FormData) {
       return { ok: false as const, message: error.message };
     }
 
-    revalidatePath("/admin");
+    revalidateAdmin("/admin/events");
     revalidatePath("/events");
     return { ok: true as const };
   } catch (error) {
@@ -666,7 +667,7 @@ export async function updateEvent(formData: FormData) {
       return { ok: false as const, message: error.message };
     }
 
-    revalidatePath("/admin");
+    revalidateAdmin("/admin/events");
     revalidatePath("/events");
     return { ok: true as const };
   } catch (error) {
@@ -723,7 +724,7 @@ export async function reorderUpcomingEvent(
       }
     }
 
-    revalidatePath("/admin");
+    revalidateAdmin("/admin/events");
     revalidatePath("/events");
     revalidatePath("/");
     return { ok: true };
@@ -741,7 +742,7 @@ export async function deleteEvent(eventId: string) {
   if (error) {
     return { ok: false as const, message: error.message };
   }
-  revalidatePath("/admin");
+  revalidateAdmin("/admin/events");
   revalidatePath("/events");
   return { ok: true as const };
 }

@@ -10,7 +10,8 @@ import { PhotoEditorRow } from "@/components/admin/photo-editor-row";
 import { VideoEditorRow } from "@/components/admin/video-editor-row";
 import { SectionCard } from "@/components/admin/section-card";
 import { formatAdminDateTime } from "@/lib/admin/format-admin-date";
-import type { AdminDashboardPayload } from "@/lib/admin/load-dashboard";
+import { formatEmailRole } from "@/lib/email-signup/roles";
+import type { TableRow } from "@/types/database";
 
 function TableShell({
   children,
@@ -29,199 +30,211 @@ function TableShell({
   );
 }
 
-export function DashboardTables({
-  data,
+export function EmailsTable({ emails }: { emails: TableRow<"emails">[] }) {
+  return (
+    <SectionCard
+      id="emails"
+      title="Email list"
+      description="Newsletter and signup addresses."
+    >
+      <TableShell empty={emails.length === 0}>
+        <table className="min-w-[1020px] w-full text-left text-sm">
+          <thead>
+            <tr className="border-b border-white/10 text-xs uppercase tracking-wide text-zinc-400">
+              <th className="pb-3 pr-4 font-medium">Name</th>
+              <th className="pb-3 pr-4 font-medium">Email</th>
+              <th className="pb-3 pr-4 font-medium">Role</th>
+              <th className="pb-3 pr-4 font-medium">Source</th>
+              <th className="pb-3 pr-4 font-medium">Phone</th>
+              <th className="pb-3 pr-4 font-medium">City / ZIP</th>
+              <th className="pb-3 pr-4 font-medium">Interests</th>
+              <th className="pb-3 font-medium">Signed up</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-white/10">
+            {emails.map((row) => (
+              <tr key={row.id} className="text-zinc-300">
+                <td className="py-3 pr-4 align-top">{row.name}</td>
+                <td className="py-3 pr-4 align-top">
+                  <a href={`mailto:${row.email}`} className="text-accent hover:underline">
+                    {row.email}
+                  </a>
+                </td>
+                <td className="py-3 pr-4 align-top">{formatEmailRole(row.role)}</td>
+                <td className="py-3 pr-4 align-top text-zinc-400">{row.source ?? "—"}</td>
+                <td className="whitespace-nowrap py-3 pr-4 align-top text-zinc-400">
+                  {row.phone ? (
+                    <>
+                      {row.phone}
+                      {row.sms_opt_in ? (
+                        <span className="ml-2 rounded-full border border-emerald-500/30 px-1.5 py-0.5 text-[10px] text-emerald-300">
+                          SMS
+                        </span>
+                      ) : null}
+                    </>
+                  ) : (
+                    "—"
+                  )}
+                </td>
+                <td className="py-3 pr-4 align-top text-zinc-400">{row.city ?? "—"}</td>
+                <td className="py-3 pr-4 align-top text-zinc-400">
+                  {row.interests && row.interests.length > 0 ? row.interests.join(", ") : "—"}
+                </td>
+                <td className="whitespace-nowrap py-3 align-top text-zinc-500">
+                  {formatAdminDateTime(row.created_at)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </TableShell>
+    </SectionCard>
+  );
+}
+
+export function MixesTable({ mixes }: { mixes: TableRow<"dj_mixes">[] }) {
+  return (
+    <SectionCard
+      id="mixes"
+      title="DJ mix submissions"
+      description="Edit any field in the row, then Save. Featured = homepage. Approved and featured are public-readable. Delete spam permanently."
+    >
+      <TableShell empty={mixes.length === 0}>
+        <table className="min-w-[1180px] w-full text-left text-sm">
+          <thead>
+            <tr className="border-b border-white/10 text-xs uppercase tracking-wide text-zinc-400">
+              <th className="pb-3 pr-3 font-medium">DJ</th>
+              <th className="pb-3 pr-3 font-medium">Title</th>
+              <th className="pb-3 pr-3 font-medium">Email</th>
+              <th className="pb-3 pr-3 font-medium">Mix link</th>
+              <th className="pb-3 pr-3 font-medium">City / IG / platform</th>
+              <th className="pb-3 pr-3 font-medium">Notes</th>
+              <th className="pb-3 pr-3 font-medium">Status</th>
+              <th className="pb-3 pr-3 font-medium">Submitted</th>
+              <th className="pb-3 font-medium text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-white/10">
+            {mixes.map((row) => (
+              <MixEditorRow key={row.id} mix={row} />
+            ))}
+          </tbody>
+        </table>
+      </TableShell>
+    </SectionCard>
+  );
+}
+
+export function VideosManager({
+  videos,
   muxUploadEnabled = false,
 }: {
-  data: AdminDashboardPayload;
+  videos: TableRow<"videos">[];
   muxUploadEnabled?: boolean;
 }) {
-  const { emails, mixes, videos, photos, events } = data;
-
   return (
-    <div className="mt-10 flex flex-col gap-10">
-      <SectionCard
-        id="emails"
-        title="Email list"
-        description="Newsletter and signup addresses."
-      >
-        <TableShell empty={emails.length === 0}>
-          <table className="min-w-[1020px] w-full text-left text-sm">
+    <SectionCard
+      id="videos"
+      title="Video manager"
+      description="Edit existing rows in the table (light fields), then Save—scroll the table horizontally to reach Actions. Public /videos shows published items only."
+    >
+      <div className="space-y-5">
+        <VideoDeliveryGuidance />
+        <AddVideoForm />
+        {muxUploadEnabled ? <MuxUploadForm /> : null}
+        <TableShell empty={videos.length === 0}>
+          <table className="min-w-[960px] w-full text-left text-sm">
             <thead>
               <tr className="border-b border-white/10 text-xs uppercase tracking-wide text-zinc-400">
-                <th className="pb-3 pr-4 font-medium">Name</th>
-                <th className="pb-3 pr-4 font-medium">Email</th>
-                <th className="pb-3 pr-4 font-medium">Role</th>
-                <th className="pb-3 pr-4 font-medium">Source</th>
-                <th className="pb-3 pr-4 font-medium">Phone</th>
-                <th className="pb-3 pr-4 font-medium">City / ZIP</th>
-                <th className="pb-3 pr-4 font-medium">Interests</th>
-                <th className="pb-3 font-medium">Signed up</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/10">
-              {emails.map((row) => (
-                <tr key={row.id} className="text-zinc-300">
-                  <td className="py-3 pr-4 align-top">{row.name}</td>
-                  <td className="py-3 pr-4 align-top">
-                    <a href={`mailto:${row.email}`} className="text-accent hover:underline">
-                      {row.email}
-                    </a>
-                  </td>
-                  <td className="py-3 pr-4 align-top">{row.role}</td>
-                  <td className="py-3 pr-4 align-top text-zinc-400">{row.source ?? "—"}</td>
-                  <td className="whitespace-nowrap py-3 pr-4 align-top text-zinc-400">
-                    {row.phone ? (
-                      <>
-                        {row.phone}
-                        {row.sms_opt_in ? (
-                          <span className="ml-2 rounded-full border border-emerald-500/30 px-1.5 py-0.5 text-[10px] text-emerald-300">
-                            SMS
-                          </span>
-                        ) : null}
-                      </>
-                    ) : (
-                      "—"
-                    )}
-                  </td>
-                  <td className="py-3 pr-4 align-top text-zinc-400">{row.city ?? "—"}</td>
-                  <td className="py-3 pr-4 align-top text-zinc-400">
-                    {row.interests && row.interests.length > 0 ? row.interests.join(", ") : "—"}
-                  </td>
-                  <td className="whitespace-nowrap py-3 align-top text-zinc-500">
-                    {formatAdminDateTime(row.created_at)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </TableShell>
-      </SectionCard>
-
-      <SectionCard
-        id="mixes"
-        title="DJ mix submissions"
-        description="Edit any field in the row, then Save. Featured = homepage. Approved and featured are public-readable. Delete spam permanently."
-      >
-        <TableShell empty={mixes.length === 0}>
-          <table className="min-w-[1180px] w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-white/10 text-xs uppercase tracking-wide text-zinc-400">
-                <th className="pb-3 pr-3 font-medium">DJ</th>
                 <th className="pb-3 pr-3 font-medium">Title</th>
-                <th className="pb-3 pr-3 font-medium">Email</th>
-                <th className="pb-3 pr-3 font-medium">Mix link</th>
-                <th className="pb-3 pr-3 font-medium">City / IG / platform</th>
-                <th className="pb-3 pr-3 font-medium">Notes</th>
-                <th className="pb-3 pr-3 font-medium">Status</th>
-                <th className="pb-3 pr-3 font-medium">Submitted</th>
+                <th className="pb-3 pr-3 font-medium">Video URL</th>
+                <th className="pb-3 pr-3 font-medium">Thumbnail URL</th>
+                <th className="pb-3 pr-3 font-medium">Category</th>
+                <th className="pb-3 pr-3 font-medium">Published</th>
                 <th className="pb-3 font-medium text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/10">
-              {mixes.map((row) => (
-                <MixEditorRow key={row.id} mix={row} />
+              {videos.map((row) => (
+                <VideoEditorRow key={row.id} video={row} />
               ))}
             </tbody>
           </table>
         </TableShell>
-      </SectionCard>
+      </div>
+    </SectionCard>
+  );
+}
 
-      <SectionCard
-        id="videos"
-        title="Video manager"
-        description="Edit existing rows in the table (light fields), then Save—scroll the table horizontally to reach Actions. Public /videos shows published items only."
-      >
-        <div className="space-y-5">
-          <VideoDeliveryGuidance />
-          <AddVideoForm />
-          {muxUploadEnabled ? <MuxUploadForm /> : null}
-          <TableShell empty={videos.length === 0}>
-            <table className="min-w-[960px] w-full text-left text-sm">
-              <thead>
+export function PhotosManager({ photos }: { photos: TableRow<"photos">[] }) {
+  return (
+    <SectionCard
+      id="photos"
+      title="Photo manager"
+      description="Existing posts are editable in the table—change fields and click Save. Add new posts with the form above. You can save album/share URLs; inline thumbnails require direct image links or file upload."
+    >
+      <div className="space-y-5">
+        <AddPhotoForm />
+        <TableShell empty={photos.length === 0}>
+          <table className="min-w-[1220px] w-full text-left text-sm">
+            <thead>
               <tr className="border-b border-white/10 text-xs uppercase tracking-wide text-zinc-400">
-                  <th className="pb-3 pr-3 font-medium">Title</th>
-                  <th className="pb-3 pr-3 font-medium">Video URL</th>
-                  <th className="pb-3 pr-3 font-medium">Thumbnail URL</th>
-                  <th className="pb-3 pr-3 font-medium">Category</th>
-                  <th className="pb-3 pr-3 font-medium">Published</th>
-                  <th className="pb-3 font-medium text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/10">
-                {videos.map((row) => (
-                  <VideoEditorRow key={row.id} video={row} />
-                ))}
-              </tbody>
-            </table>
-          </TableShell>
-        </div>
-      </SectionCard>
+                <th className="pb-3 pr-3 font-medium">Title</th>
+                <th className="pb-3 pr-3 font-medium">Caption</th>
+                <th className="pb-3 pr-3 font-medium">Link</th>
+                <th className="pb-3 pr-3 font-medium">Photo URLs</th>
+                <th className="pb-3 pr-3 font-medium">Published</th>
+                <th className="pb-3 font-medium text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/10">
+              {photos.map((row) => (
+                <PhotoEditorRow key={row.id} post={row} />
+              ))}
+            </tbody>
+          </table>
+        </TableShell>
+      </div>
+    </SectionCard>
+  );
+}
 
-      <SectionCard
-        id="photos"
-        title="Photo manager"
-        description="Existing posts are editable in the table—change fields and click Save. Add new posts with the form above. You can save album/share URLs; inline thumbnails require direct image links or file upload."
-      >
-        <div className="space-y-5">
-          <AddPhotoForm />
-          <TableShell empty={photos.length === 0}>
-            <table className="min-w-[1220px] w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-white/10 text-xs uppercase tracking-wide text-zinc-400">
-                  <th className="pb-3 pr-3 font-medium">Title</th>
-                  <th className="pb-3 pr-3 font-medium">Caption</th>
-                  <th className="pb-3 pr-3 font-medium">Link</th>
-                  <th className="pb-3 pr-3 font-medium">Photo URLs</th>
-                  <th className="pb-3 pr-3 font-medium">Published</th>
-                  <th className="pb-3 font-medium text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/10">
-                {photos.map((row) => (
-                  <PhotoEditorRow key={row.id} post={row} />
-                ))}
-              </tbody>
-            </table>
-          </TableShell>
-        </div>
-      </SectionCard>
-
-      <SectionCard
-        id="events"
-        title="Event manager"
-        description="Add, edit, and remove events. Use ↑ / ↓ under Public order so the first upcoming row matches who you want featured on /events (not always earliest date)."
-      >
-        <div className="space-y-5">
-          <AddEventForm />
-          <TableShell empty={events.length === 0}>
-            <table className="min-w-[1420px] w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-white/10 text-xs uppercase tracking-wide text-zinc-400">
-                  <th className="w-[6.5rem] pb-3 pr-3 font-medium">Public order</th>
-                  <th className="pb-3 pr-3 font-medium">When</th>
-                  <th className="pb-3 pr-3 font-medium">Title</th>
-                  <th className="pb-3 pr-3 font-medium">Location</th>
-                  <th className="pb-3 pr-3 font-medium">Description</th>
-                  <th className="pb-3 pr-3 font-medium">RSVP link</th>
-                  <th className="pb-3 pr-3 font-medium">Flyer (9:16)</th>
-                  <th className="pb-3 font-medium text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/10">
-                {events.map((row, index) => (
-                  <EventEditorRow
-                    key={row.id}
-                    event={row}
-                    orderIndex={index}
-                    orderTotal={events.length}
-                  />
-                ))}
-              </tbody>
-            </table>
-          </TableShell>
-        </div>
-      </SectionCard>
-    </div>
+export function EventsManager({ events }: { events: TableRow<"events">[] }) {
+  return (
+    <SectionCard
+      id="events"
+      title="Event manager"
+      description="Add, edit, and remove events. Use ↑ / ↓ under Public order so the first upcoming row matches who you want featured on /events (not always earliest date)."
+    >
+      <div className="space-y-5">
+        <AddEventForm />
+        <TableShell empty={events.length === 0}>
+          <table className="min-w-[1420px] w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-white/10 text-xs uppercase tracking-wide text-zinc-400">
+                <th className="w-[6.5rem] pb-3 pr-3 font-medium">Public order</th>
+                <th className="pb-3 pr-3 font-medium">When</th>
+                <th className="pb-3 pr-3 font-medium">Title</th>
+                <th className="pb-3 pr-3 font-medium">Location</th>
+                <th className="pb-3 pr-3 font-medium">Description</th>
+                <th className="pb-3 pr-3 font-medium">RSVP link</th>
+                <th className="pb-3 pr-3 font-medium">Flyer (9:16)</th>
+                <th className="pb-3 font-medium text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/10">
+              {events.map((row, index) => (
+                <EventEditorRow
+                  key={row.id}
+                  event={row}
+                  orderIndex={index}
+                  orderTotal={events.length}
+                />
+              ))}
+            </tbody>
+          </table>
+        </TableShell>
+      </div>
+    </SectionCard>
   );
 }

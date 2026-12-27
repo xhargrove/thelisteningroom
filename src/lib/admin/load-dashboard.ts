@@ -1,47 +1,40 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { TableRow } from "@/types/database";
 
-export type AdminDashboardPayload = {
-  stats: {
-    totalEmails: number;
-    totalMixes: number;
-    pendingMixes: number;
-    featuredMixes: number;
-    publishedVideos: number;
-    publishedPhotos: number;
-    upcomingEvents: number;
-  };
-  emails: TableRow<"emails">[];
-  mixes: TableRow<"dj_mixes">[];
-  videos: TableRow<"videos">[];
-  photos: TableRow<"photos">[];
-  events: TableRow<"events">[];
-  loadError: string | null;
+export type AdminDashboardStats = {
+  totalEmails: number;
+  totalMixes: number;
+  pendingMixes: number;
+  featuredMixes: number;
+  publishedVideos: number;
+  publishedPhotos: number;
+  upcomingEvents: number;
 };
 
-function emptyPayload(): AdminDashboardPayload {
+const LOAD_ERROR =
+  "Could not load data. Apply the admin RLS migration in Supabase and confirm your JWT includes app_metadata.role = admin.";
+
+function emptyStats(): AdminDashboardStats {
   return {
-    stats: {
-      totalEmails: 0,
-      totalMixes: 0,
-      pendingMixes: 0,
-      featuredMixes: 0,
-      publishedVideos: 0,
-      publishedPhotos: 0,
-      upcomingEvents: 0,
-    },
-    emails: [],
-    mixes: [],
-    videos: [],
-    photos: [],
-    events: [],
-    loadError: null,
+    totalEmails: 0,
+    totalMixes: 0,
+    pendingMixes: 0,
+    featuredMixes: 0,
+    publishedVideos: 0,
+    publishedPhotos: 0,
+    upcomingEvents: 0,
   };
 }
 
-export async function loadAdminDashboard(
+function firstErrorMessage(errors: Array<{ message?: string } | null>): string | null {
+  const first = errors.find(Boolean);
+  if (!first) return null;
+  return first.message ?? LOAD_ERROR;
+}
+
+export async function loadAdminStats(
   supabase: SupabaseClient,
-): Promise<AdminDashboardPayload> {
+): Promise<{ stats: AdminDashboardStats; loadError: string | null }> {
   const nowIso = new Date().toISOString();
 
   const [
@@ -52,11 +45,6 @@ export async function loadAdminDashboard(
     publishedVideosCountRes,
     publishedPhotosCountRes,
     upcomingEventsCountRes,
-    emailsRes,
-    mixesRes,
-    videosRes,
-    photosRes,
-    eventsRes,
   ] = await Promise.all([
     supabase.from("emails").select("*", { count: "exact", head: true }),
     supabase.from("dj_mixes").select("*", { count: "exact", head: true }),
@@ -65,20 +53,9 @@ export async function loadAdminDashboard(
     supabase.from("videos").select("*", { count: "exact", head: true }).eq("published", true),
     supabase.from("photos").select("*", { count: "exact", head: true }).eq("published", true),
     supabase.from("events").select("*", { count: "exact", head: true }).gte("event_date", nowIso),
-    supabase.from("emails").select("*").order("created_at", { ascending: false }).limit(150),
-    supabase.from("dj_mixes").select("*").order("created_at", { ascending: false }).limit(150),
-    supabase.from("videos").select("*").order("created_at", { ascending: false }).limit(150),
-    supabase.from("photos").select("*").order("created_at", { ascending: false }).limit(150),
-    supabase
-      .from("events")
-      .select("*")
-      .gte("event_date", nowIso)
-      .order("sort_order", { ascending: true })
-      .order("event_date", { ascending: true })
-      .limit(150),
   ]);
 
-  const errs = [
+  const loadError = firstErrorMessage([
     emailsCountRes.error,
     mixesCountRes.error,
     pendingCountRes.error,
@@ -86,20 +63,10 @@ export async function loadAdminDashboard(
     publishedVideosCountRes.error,
     publishedPhotosCountRes.error,
     upcomingEventsCountRes.error,
-    emailsRes.error,
-    mixesRes.error,
-    videosRes.error,
-    photosRes.error,
-    eventsRes.error,
-  ].filter(Boolean);
+  ]);
 
-  if (errs.length > 0) {
-    return {
-      ...emptyPayload(),
-      loadError:
-        errs[0]?.message ??
-        "Could not load data. Apply the admin RLS migration in Supabase and confirm your JWT includes app_metadata.role = admin.",
-    };
+  if (loadError) {
+    return { stats: emptyStats(), loadError };
   }
 
   return {
@@ -112,11 +79,53 @@ export async function loadAdminDashboard(
       publishedPhotos: publishedPhotosCountRes.count ?? 0,
       upcomingEvents: upcomingEventsCountRes.count ?? 0,
     },
-    emails: emailsRes.data ?? [],
-    mixes: mixesRes.data ?? [],
-    videos: videosRes.data ?? [],
-    photos: photosRes.data ?? [],
-    events: eventsRes.data ?? [],
     loadError: null,
   };
+}
+
+async function loadRows<T>(
+  query: PromiseLike<{ data: T[] | null; error: { message?: string } | null }>,
+): Promise<{ rows: T[]; loadError: string | null }> {
+  const { data, error } = await query;
+  if (error) {
+    return { rows: [], loadError: error.message ?? LOAD_ERROR };
+  }
+  return { rows: data ?? [], loadError: null };
+}
+
+export async function loadAdminEmails(supabase: SupabaseClient) {
+  return loadRows<TableRow<"emails">>(
+    supabase.from("emails").select("*").order("created_at", { ascending: false }).limit(150),
+  );
+}
+
+export async function loadAdminMixes(supabase: SupabaseClient) {
+  return loadRows<TableRow<"dj_mixes">>(
+    supabase.from("dj_mixes").select("*").order("created_at", { ascending: false }).limit(150),
+  );
+}
+
+export async function loadAdminVideos(supabase: SupabaseClient) {
+  return loadRows<TableRow<"videos">>(
+    supabase.from("videos").select("*").order("created_at", { ascending: false }).limit(150),
+  );
+}
+
+export async function loadAdminPhotos(supabase: SupabaseClient) {
+  return loadRows<TableRow<"photos">>(
+    supabase.from("photos").select("*").order("created_at", { ascending: false }).limit(150),
+  );
+}
+
+export async function loadAdminEvents(supabase: SupabaseClient) {
+  const nowIso = new Date().toISOString();
+  return loadRows<TableRow<"events">>(
+    supabase
+      .from("events")
+      .select("*")
+      .gte("event_date", nowIso)
+      .order("sort_order", { ascending: true })
+      .order("event_date", { ascending: true })
+      .limit(150),
+  );
 }

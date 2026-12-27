@@ -115,6 +115,7 @@ export async function submitDjMix(_prev: MixSubmitState, formData: FormData): Pr
 
   revalidatePath("/");
   revalidatePath("/admin");
+  revalidatePath("/admin/mixes");
 
   return { ...initialState, success: true };
 }

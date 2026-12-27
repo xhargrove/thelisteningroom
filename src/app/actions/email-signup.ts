@@ -2,7 +2,7 @@
 
 import {
   EMAIL_INTEREST_OPTIONS,
-  EMAIL_ROLE_OPTIONS,
+  normalizeEmailRole,
   type EmailRole,
 } from "@/lib/email-signup/roles";
 import { DEFAULT_SIGNUP_SOURCE, sanitizeSignupSource } from "@/lib/email-signup/source";
@@ -20,7 +20,7 @@ const initialState: EmailSignupState = {
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function isValidRole(value: string): value is EmailRole {
-  return (EMAIL_ROLE_OPTIONS as readonly string[]).includes(value);
+  return normalizeEmailRole(value) !== null;
 }
 
 /** Keeps a leading + and digits; returns null when the result is not a plausible phone number. */
@@ -56,7 +56,8 @@ export async function subscribeEmail(
   const name = typeof nameRaw === "string" ? nameRaw.trim() : "";
   const emailInput = typeof emailRaw === "string" ? emailRaw.trim() : "";
   const email = emailInput.toLowerCase();
-  const role = typeof roleRaw === "string" ? roleRaw.trim() : "";
+  const roleInput = typeof roleRaw === "string" ? roleRaw.trim() : "";
+  const role = normalizeEmailRole(roleInput) ?? roleInput;
   const phoneInput = typeof phoneRaw === "string" ? phoneRaw.trim() : "";
   const city = typeof cityRaw === "string" ? cityRaw.trim() : "";
   const source = sanitizeSignupSource(formData.get("source")) ?? DEFAULT_SIGNUP_SOURCE;

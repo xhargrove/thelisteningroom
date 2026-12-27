@@ -1,5 +1,6 @@
 import { buildCsv, csvResponse } from "@/lib/admin/csv";
 import { requireAdminServiceRoleClient } from "@/lib/admin/require-admin";
+import { formatEmailRole } from "@/lib/email-signup/roles";
 import type { TableRow } from "@/types/database";
 
 type EmailRow = TableRow<"emails">;
@@ -33,7 +34,7 @@ export async function GET() {
       id: row.id,
       name: row.name,
       email: row.email,
-      role: row.role,
+      role: formatEmailRole(row.role),
       source: row.source ?? "",
       phone: row.phone ?? "",
       sms_opt_in: row.sms_opt_in ?? false,

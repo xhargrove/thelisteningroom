@@ -140,6 +140,7 @@ export async function saveMuxVideoEntry(payload: {
     }
 
     revalidatePath("/admin");
+    revalidatePath("/admin/videos");
     revalidatePath("/videos");
     revalidatePath("/");
     return { ok: true };
