@@ -19,7 +19,7 @@ export default async function AdminAnalystPage() {
     <AdminShell
       email={user.email}
       title="App insights"
-      description="Database-backed snapshot for operations: growth windows, inventory, deploy fingerprint, and integration health."
+      description="Site traffic, growth windows, inventory, store sales, and CSV or PDF downloads."
     >
       {insights.loadError ? (
         <p className="mt-8 rounded-lg border border-amber-500/30 bg-amber-950/25 px-4 py-3 text-sm text-amber-100">

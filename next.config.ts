@@ -33,6 +33,7 @@ function serverActionAllowedOrigins(): string[] {
 const nextConfig: NextConfig = {
   // Keeps file tracing on this app when other lockfiles exist in parent folders.
   outputFileTracingRoot: projectRoot,
+  serverExternalPackages: ["pdfkit"],
   experimental: {
     serverActions: {
       // Backstop for admin payloads; flyers upload via signed URLs, not the action body.

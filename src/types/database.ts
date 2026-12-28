@@ -263,6 +263,30 @@ export interface Database {
         };
         Relationships: [];
       };
+      page_views: {
+        Row: {
+          id: string;
+          path: string;
+          referrer: string | null;
+          visitor_id: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          path: string;
+          referrer?: string | null;
+          visitor_id: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          path?: string;
+          referrer?: string | null;
+          visitor_id?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
       orders: {
         Row: {
           id: string;

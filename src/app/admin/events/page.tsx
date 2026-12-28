@@ -21,6 +21,11 @@ export default async function AdminEventsPage() {
       email={user.email}
       title="Events"
       description="Add, edit, reorder, and remove upcoming events."
+      actions={
+        <a href="/admin/export/events" className="ui-btn-ghost inline-flex items-center px-3 py-1.5">
+          Export events CSV
+        </a>
+      }
     >
       {loadError ? (
         <p className="mt-6 rounded-lg border border-amber-500/30 bg-amber-950/25 px-4 py-3 text-sm text-amber-100">

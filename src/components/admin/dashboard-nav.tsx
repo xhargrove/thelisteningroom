@@ -12,6 +12,7 @@ const links = [
   { href: "/admin/events", label: "Events" },
   { href: "/admin/merch", label: "TLX Store" },
   { href: "/admin/qr", label: "QR codes" },
+  { href: "/admin/analyst", label: "Insights" },
 ];
 
 function isActive(pathname: string, href: string) {

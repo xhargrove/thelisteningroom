@@ -22,6 +22,11 @@ export default async function AdminVideosPage() {
       email={user.email}
       title="Videos"
       description="Add, publish, and edit clips that appear on the public videos page."
+      actions={
+        <a href="/admin/export/videos" className="ui-btn-ghost inline-flex items-center px-3 py-1.5">
+          Export videos CSV
+        </a>
+      }
     >
       {loadError ? (
         <p className="mt-6 rounded-lg border border-amber-500/30 bg-amber-950/25 px-4 py-3 text-sm text-amber-100">

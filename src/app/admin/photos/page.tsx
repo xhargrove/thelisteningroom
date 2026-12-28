@@ -21,6 +21,11 @@ export default async function AdminPhotosPage() {
       email={user.email}
       title="Photos"
       description="Add and edit photo posts for the public gallery."
+      actions={
+        <a href="/admin/export/photos" className="ui-btn-ghost inline-flex items-center px-3 py-1.5">
+          Export photos CSV
+        </a>
+      }
     >
       {loadError ? (
         <p className="mt-6 rounded-lg border border-amber-500/30 bg-amber-950/25 px-4 py-3 text-sm text-amber-100">

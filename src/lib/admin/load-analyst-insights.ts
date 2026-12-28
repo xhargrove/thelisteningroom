@@ -61,6 +61,16 @@ export type AnalystInsightsPayload = {
     revenue30dCents: number;
     openOrders: number;
   };
+  /** Public page-view traffic (needs the page_views migration). */
+  traffic: {
+    available: boolean;
+    views7d: number;
+    views30d: number;
+    visitors7d: number;
+    visitors30d: number;
+    topPages: { path: string; views: number }[];
+    topReferrers: { referrer: string; views: number }[];
+  };
 };
 
 const EMPTY_SIGNUPS: AnalystInsightsPayload["signups"] = {
@@ -77,6 +87,16 @@ const EMPTY_MERCH: AnalystInsightsPayload["merch"] = {
   revenue7dCents: 0,
   revenue30dCents: 0,
   openOrders: 0,
+};
+
+const EMPTY_TRAFFIC: AnalystInsightsPayload["traffic"] = {
+  available: false,
+  views7d: 0,
+  views30d: 0,
+  visitors7d: 0,
+  visitors30d: 0,
+  topPages: [],
+  topReferrers: [],
 };
 
 async function loadMerchStats(
@@ -160,6 +180,60 @@ async function loadSignupBreakdown(
   };
 }
 
+async function loadTrafficStats(
+  supabase: SupabaseClient,
+  d7: string,
+  d30: string,
+): Promise<AnalystInsightsPayload["traffic"]> {
+  const { data, error } = await supabase
+    .from("page_views")
+    .select("path, referrer, visitor_id, created_at")
+    .gte("created_at", d30)
+    .order("created_at", { ascending: false })
+    .limit(20000);
+
+  if (error || !data) {
+    return EMPTY_TRAFFIC;
+  }
+
+  const visitors7d = new Set<string>();
+  const visitors30d = new Set<string>();
+  const pages = new Map<string, number>();
+  const referrers = new Map<string, number>();
+  let views7d = 0;
+
+  for (const row of data as {
+    path: string;
+    referrer: string | null;
+    visitor_id: string;
+    created_at: string;
+  }[]) {
+    visitors30d.add(row.visitor_id);
+    pages.set(row.path, (pages.get(row.path) ?? 0) + 1);
+    const referrer = row.referrer?.trim() || "Direct";
+    referrers.set(referrer, (referrers.get(referrer) ?? 0) + 1);
+    if (row.created_at >= d7) {
+      views7d += 1;
+      visitors7d.add(row.visitor_id);
+    }
+  }
+
+  const rank = (entries: Map<string, number>) =>
+    Array.from(entries, ([key, views]) => ({ key, views }))
+      .sort((a, b) => b.views - a.views || a.key.localeCompare(b.key))
+      .slice(0, 8);
+
+  return {
+    available: true,
+    views7d,
+    views30d: data.length,
+    visitors7d: visitors7d.size,
+    visitors30d: visitors30d.size,
+    topPages: rank(pages).map(({ key, views }) => ({ path: key, views })),
+    topReferrers: rank(referrers).map(({ key, views }) => ({ referrer: key, views })),
+  };
+}
+
 function emptyPayload(message: string): AnalystInsightsPayload {
   const now = new Date().toISOString();
   return {
@@ -207,6 +281,7 @@ function emptyPayload(message: string): AnalystInsightsPayload {
     },
     signups: EMPTY_SIGNUPS,
     merch: EMPTY_MERCH,
+    traffic: EMPTY_TRAFFIC,
   };
 }
 
@@ -239,6 +314,7 @@ export async function loadAnalystInsights(
     eventsCreated30Res,
     signups,
     merch,
+    traffic,
   ] = await Promise.all([
     supabase.from("emails").select("*", { count: "exact", head: true }),
     supabase.from("emails").select("*", { count: "exact", head: true }).gte("created_at", d7),
@@ -261,6 +337,7 @@ export async function loadAnalystInsights(
     supabase.from("events").select("*", { count: "exact", head: true }).gte("created_at", d30),
     loadSignupBreakdown(supabase, d30),
     loadMerchStats(supabase, d7, d30),
+    loadTrafficStats(supabase, d7, d30),
   ]);
 
   const errs = [
@@ -341,5 +418,6 @@ export async function loadAnalystInsights(
     },
     signups,
     merch,
+    traffic,
   };
 }
