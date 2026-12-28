@@ -27,12 +27,24 @@ export function formatEmailRole(value: string | null | undefined): string {
 }
 
 export const EMAIL_INTEREST_OPTIONS = [
-  "House",
   "Hip-Hop",
   "R&B",
-  "Afrobeats",
-  "Live events",
-  "DJ nights",
+  "Neo-Soul",
+  "Soul",
+  "House",
+  "Deep House",
+  "Jazz",
+  "Funk",
+  "Disco",
+  "Afrobeat & Afrobeats",
+  "Amapiano",
+  "Reggae & Dancehall",
+  "Gospel",
+  "Latin Music",
+  "Electronic Music",
+  "Old School Classics",
+  "Alternative R&B",
+  "International Sounds",
 ] as const;
 
 export type EmailInterest = (typeof EMAIL_INTEREST_OPTIONS)[number];

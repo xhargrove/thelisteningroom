@@ -198,7 +198,8 @@ export function EmailSignupForm({ source, variant = "section" }: EmailSignupForm
 
       <fieldset>
         <legend className="block text-sm font-medium text-zinc-300">
-          What are you into? <span className="font-normal text-zinc-500">(optional)</span>
+          What type of music do you like?{" "}
+          <span className="font-normal text-zinc-500">(optional)</span>
         </legend>
         <div className="mt-3 flex flex-wrap gap-2">
           {EMAIL_INTEREST_OPTIONS.map((opt) => (
