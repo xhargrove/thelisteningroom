@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { EmailSignupForm } from "@/components/email-signup-form";
 import { formatEventDate } from "@/lib/events/format-event-date";
+import { TLX_SOCIAL_LINKS } from "@/lib/social-links";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { LazyVideoIframe, YOUTUBE_EMBED_ALLOW } from "@/components/videos/lazy-video-iframe";
 import {
@@ -448,7 +449,7 @@ export default async function HomePage() {
             </p>
             <div className="mt-5 flex flex-wrap gap-2.5">
               <a
-                href="https://instagram.com"
+                href={TLX_SOCIAL_LINKS.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="ui-btn-ghost inline-flex items-center justify-center px-4 py-2"
@@ -456,7 +457,7 @@ export default async function HomePage() {
                 Instagram
               </a>
               <a
-                href="https://youtube.com"
+                href={TLX_SOCIAL_LINKS.youtube}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="ui-btn-ghost inline-flex items-center justify-center px-4 py-2"
@@ -464,7 +465,7 @@ export default async function HomePage() {
                 YouTube
               </a>
               <a
-                href="https://tiktok.com"
+                href={TLX_SOCIAL_LINKS.tiktok}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="ui-btn-ghost inline-flex items-center justify-center px-4 py-2"

@@ -1,3 +1,5 @@
+import { TLX_SOCIAL_LINKS } from "@/lib/social-links";
+
 export function PhotosInstagramCta() {
   return (
     <div className="mt-16 text-center sm:mt-20">
@@ -20,7 +22,7 @@ export function PhotosInstagramCta() {
             Follow on Instagram for daily updates and behind-the-scenes from the room.
           </p>
           <a
-            href="https://instagram.com"
+            href={TLX_SOCIAL_LINKS.instagram}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-zinc-600 to-zinc-800 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-black/20 transition hover:from-zinc-500 hover:to-zinc-700"
