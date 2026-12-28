@@ -6,21 +6,12 @@ import {
   updateEvent,
 } from "@/app/actions/admin-dashboard";
 import { DeleteEventButton } from "@/components/admin/delete-event-button";
+import { toEventDateTimeLocalInput } from "@/lib/events/event-timezone";
 import { uploadEventFlyerToSignedUrl } from "@/lib/events/flyer-upload";
 import type { TableRow } from "@/types/database";
 import { useState, useTransition } from "react";
 
 type EventRow = TableRow<"events">;
-
-function toDateTimeLocalInput(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) {
-    return "";
-  }
-  const tzOffsetMs = d.getTimezoneOffset() * 60000;
-  const local = new Date(d.getTime() - tzOffsetMs);
-  return local.toISOString().slice(0, 16);
-}
 
 export function EventEditorRow({
   event,
@@ -33,7 +24,7 @@ export function EventEditorRow({
 }) {
   const [isPending, startTransition] = useTransition();
   const [title, setTitle] = useState(event.title);
-  const [eventDate, setEventDate] = useState(toDateTimeLocalInput(event.event_date));
+  const [eventDate, setEventDate] = useState(toEventDateTimeLocalInput(event.event_date));
   const [location, setLocation] = useState(event.location);
   const [description, setDescription] = useState(event.description ?? "");
   const [rsvpLink, setRsvpLink] = useState(event.rsvp_link ?? "");

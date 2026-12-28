@@ -7,6 +7,7 @@ import {
   assertAdminAccess,
   requireAdminServiceRoleClient,
 } from "@/lib/admin/require-admin";
+import { parseEventDateTime } from "@/lib/events/event-timezone";
 import { getEventFlyerBucketId } from "@/lib/storage/event-flyer-bucket";
 import { getPhotoPostBucketId } from "@/lib/storage/photo-post-bucket";
 import { friendlySupabaseError } from "@/lib/supabase/friendly-error";
@@ -35,12 +36,7 @@ function requireUrl(value: string, label: string): string {
 }
 
 function requireDateTime(value: string): string {
-  const input = value.trim();
-  const parsed = new Date(input);
-  if (Number.isNaN(parsed.getTime())) {
-    throw new Error("Event date must be a valid date and time.");
-  }
-  return parsed.toISOString();
+  return parseEventDateTime(value);
 }
 
 function parsePhotoUrlList(value: FormDataEntryValue | null): string[] {

@@ -80,7 +80,7 @@ export function AddEventForm() {
         </label>
 
         <label className="flex flex-col gap-1.5">
-          <span className="text-xs text-zinc-400">Date & time</span>
+          <span className="text-xs text-zinc-400">Date & time (Atlanta)</span>
           <input
             type="datetime-local"
             name="event_date"

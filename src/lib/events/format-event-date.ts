@@ -1,10 +1,17 @@
-/** Format stored timestamptz for display in the visitor's locale. */
+import { EVENT_TIME_ZONE } from "@/lib/events/event-timezone";
+
+const EVENT_DATE_FORMAT = {
+  timeZone: EVENT_TIME_ZONE,
+} as const;
+
+/** Format stored timestamptz for display in Atlanta venue time. */
 export function formatEventDate(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) {
     return iso;
   }
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat("en-US", {
+    ...EVENT_DATE_FORMAT,
     weekday: "long",
     year: "numeric",
     month: "long",
@@ -20,13 +27,15 @@ export function formatEventDateParts(iso: string): { dateLine: string; timeLine:
   if (Number.isNaN(d.getTime())) {
     return null;
   }
-  const dateLine = new Intl.DateTimeFormat(undefined, {
+  const dateLine = new Intl.DateTimeFormat("en-US", {
+    ...EVENT_DATE_FORMAT,
     weekday: "long",
     year: "numeric",
     month: "long",
     day: "numeric",
   }).format(d);
-  const timeLine = new Intl.DateTimeFormat(undefined, {
+  const timeLine = new Intl.DateTimeFormat("en-US", {
+    ...EVENT_DATE_FORMAT,
     hour: "numeric",
     minute: "2-digit",
   }).format(d);
@@ -39,7 +48,8 @@ export function formatEventDateShort(iso: string): string {
   if (Number.isNaN(d.getTime())) {
     return iso;
   }
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat("en-US", {
+    ...EVENT_DATE_FORMAT,
     month: "short",
     day: "numeric",
     year: "numeric",
