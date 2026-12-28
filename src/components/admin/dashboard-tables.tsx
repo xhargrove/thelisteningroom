@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
 import { AddEventForm } from "@/components/admin/add-event-form";
 import { AddPhotoForm } from "@/components/admin/add-photo-form";
+import { AddEmbeddedMixForm } from "@/components/admin/add-embedded-mix-form";
 import { AddVideoForm } from "@/components/admin/add-video-form";
 import { MuxUploadForm } from "@/components/admin/mux-upload-form";
 import { VideoDeliveryGuidance } from "@/components/admin/video-delivery-guidance";
+import { EmbeddedMixEditorRow } from "@/components/admin/embedded-mix-editor-row";
 import { EventEditorRow } from "@/components/admin/event-editor-row";
 import { MixEditorRow } from "@/components/admin/mix-editor-row";
 import { PhotoEditorRow } from "@/components/admin/photo-editor-row";
@@ -35,7 +37,7 @@ export function EmailsTable({ emails }: { emails: TableRow<"emails">[] }) {
     <SectionCard
       id="emails"
       title="Email list"
-      description="Newsletter and signup addresses."
+      description="Newsletter and signup addresses. Newest uploads appear first."
     >
       <TableShell empty={emails.length === 0}>
         <table className="min-w-[1020px] w-full text-left text-sm">
@@ -92,12 +94,44 @@ export function EmailsTable({ emails }: { emails: TableRow<"emails">[] }) {
   );
 }
 
+export function EmbeddedMixesManager({ mixes }: { mixes: TableRow<"embedded_mixes">[] }) {
+  return (
+    <SectionCard
+      id="homepage-mixes"
+      title="Homepage mix embeds"
+      description="Paste Mixcloud, SoundCloud, or YouTube links. Published rows play on the homepage. Newest embeds appear first."
+    >
+      <div className="space-y-5">
+        <AddEmbeddedMixForm />
+        <TableShell empty={mixes.length === 0}>
+          <table className="min-w-[860px] w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-white/10 text-xs uppercase tracking-wide text-zinc-400">
+                <th className="pb-3 pr-3 font-medium">Title</th>
+                <th className="pb-3 pr-3 font-medium">DJ</th>
+                <th className="pb-3 pr-3 font-medium">Mix URL</th>
+                <th className="pb-3 pr-3 font-medium">Published</th>
+                <th className="pb-3 font-medium text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/10">
+              {mixes.map((row) => (
+                <EmbeddedMixEditorRow key={row.id} mix={row} />
+              ))}
+            </tbody>
+          </table>
+        </TableShell>
+      </div>
+    </SectionCard>
+  );
+}
+
 export function MixesTable({ mixes }: { mixes: TableRow<"dj_mixes">[] }) {
   return (
     <SectionCard
       id="mixes"
       title="DJ mix submissions"
-      description="Edit any field in the row, then Save. Featured = homepage. Approved and featured are public-readable. Delete spam permanently."
+      description="Review public submissions. Homepage mixes are added as embeds above. Delete spam permanently. Newest uploads appear first."
     >
       <TableShell empty={mixes.length === 0}>
         <table className="min-w-[1180px] w-full text-left text-sm">

@@ -14,6 +14,39 @@ export type Json =
 export interface Database {
   public: {
     Tables: {
+      embedded_mixes: {
+        Row: {
+          id: string;
+          title: string;
+          dj_name: string | null;
+          mix_url: string;
+          platform: string | null;
+          published: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          title: string;
+          dj_name?: string | null;
+          mix_url: string;
+          platform?: string | null;
+          published?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          title?: string;
+          dj_name?: string | null;
+          mix_url?: string;
+          platform?: string | null;
+          published?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       dj_mixes: {
         Row: {
           id: string;

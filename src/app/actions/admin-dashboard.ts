@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { isDjMixStatus } from "@/lib/dj-mixes/status";
+import { detectMixEmbedPlatform } from "@/lib/mixes/embed";
 import { revalidateAdmin } from "@/lib/admin/revalidate-admin";
 import {
   assertAdminAccess,
@@ -331,6 +332,139 @@ export async function deleteMix(mixId: string) {
   if (error) {
     return { ok: false as const, message: error.message };
   }
+  revalidateAdmin("/admin/mixes");
+  revalidatePath("/");
+  return { ok: true as const };
+}
+
+function parseRequiredMixUrl(raw: FormDataEntryValue | null): string | null {
+  if (typeof raw !== "string") {
+    return null;
+  }
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return null;
+    }
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
+export async function createEmbeddedMix(formData: FormData) {
+  try {
+    const titleRaw = formData.get("title");
+    const djNameRaw = formData.get("dj_name");
+    const mixUrlRaw = formData.get("mix_url");
+    const published = parseBoolean(formData.get("published"));
+
+    const title = typeof titleRaw === "string" ? titleRaw.trim() : "";
+    const djName = typeof djNameRaw === "string" ? djNameRaw.trim() : "";
+    const mixUrl = parseRequiredMixUrl(mixUrlRaw);
+
+    if (!title) {
+      return { ok: false as const, message: "Mix title is required." };
+    }
+    if (title.length > 300) {
+      return { ok: false as const, message: "Mix title must be 300 characters or fewer." };
+    }
+    if (djName.length > 200) {
+      return { ok: false as const, message: "DJ name must be 200 characters or fewer." };
+    }
+    if (!mixUrl) {
+      return { ok: false as const, message: "Mix URL must be a full https:// link." };
+    }
+
+    const row: TableInsert<"embedded_mixes"> = {
+      title,
+      dj_name: djName || null,
+      mix_url: mixUrl,
+      platform: detectMixEmbedPlatform(mixUrl),
+      published,
+    };
+
+    const supabase = await requireAdminServiceRoleClient();
+    const { error } = await supabase.from("embedded_mixes").insert(row);
+    if (error) {
+      return { ok: false as const, message: error.message };
+    }
+
+    revalidateAdmin("/admin/mixes");
+    revalidatePath("/");
+    return { ok: true as const };
+  } catch (error) {
+    return {
+      ok: false as const,
+      message: error instanceof Error ? error.message : "Failed to add mix embed.",
+    };
+  }
+}
+
+export async function updateEmbeddedMix(formData: FormData) {
+  try {
+    const idRaw = formData.get("id");
+    const titleRaw = formData.get("title");
+    const djNameRaw = formData.get("dj_name");
+    const mixUrlRaw = formData.get("mix_url");
+    const published = parseBoolean(formData.get("published"));
+
+    const id = typeof idRaw === "string" ? idRaw.trim() : "";
+    const title = typeof titleRaw === "string" ? titleRaw.trim() : "";
+    const djName = typeof djNameRaw === "string" ? djNameRaw.trim() : "";
+    const mixUrl = parseRequiredMixUrl(mixUrlRaw);
+
+    if (!id) {
+      return { ok: false as const, message: "Mix id is missing." };
+    }
+    if (!title) {
+      return { ok: false as const, message: "Mix title is required." };
+    }
+    if (title.length > 300) {
+      return { ok: false as const, message: "Mix title must be 300 characters or fewer." };
+    }
+    if (djName.length > 200) {
+      return { ok: false as const, message: "DJ name must be 200 characters or fewer." };
+    }
+    if (!mixUrl) {
+      return { ok: false as const, message: "Mix URL must be a full https:// link." };
+    }
+
+    const patch: TableUpdate<"embedded_mixes"> = {
+      title,
+      dj_name: djName || null,
+      mix_url: mixUrl,
+      platform: detectMixEmbedPlatform(mixUrl),
+      published,
+      updated_at: new Date().toISOString(),
+    };
+
+    const supabase = await requireAdminServiceRoleClient();
+    const { error } = await supabase.from("embedded_mixes").update(patch).eq("id", id);
+    if (error) {
+      return { ok: false as const, message: error.message };
+    }
+
+    revalidateAdmin("/admin/mixes");
+    revalidatePath("/");
+    return { ok: true as const };
+  } catch (error) {
+    return {
+      ok: false as const,
+      message: error instanceof Error ? error.message : "Failed to update mix embed.",
+    };
+  }
+}
+
+export async function deleteEmbeddedMix(mixId: string) {
+  const supabase = await requireAdminServiceRoleClient();
+  const { error } = await supabase.from("embedded_mixes").delete().eq("id", mixId);
+  if (error) {
+    return { ok: false as const, message: error.message };
+  }
+
   revalidateAdmin("/admin/mixes");
   revalidatePath("/");
   return { ok: true as const };

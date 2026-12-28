@@ -4,7 +4,9 @@ import { EmailSignupForm } from "@/components/email-signup-form";
 import { formatEventDate } from "@/lib/events/format-event-date";
 import { TLX_SOCIAL_LINKS } from "@/lib/social-links";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { LazyMixEmbed } from "@/components/mixes/lazy-mix-embed";
 import { LazyVideoIframe, YOUTUBE_EMBED_ALLOW } from "@/components/videos/lazy-video-iframe";
+import { getMixEmbed, mixEmbedPlatformLabel } from "@/lib/mixes/embed";
 import {
   detectVideoPlatform,
   getYouTubeEmbedUrl,
@@ -13,7 +15,7 @@ import {
   watchButtonLabel,
 } from "@/lib/videos/platform";
 
-/** Refresh homepage periodically so featured mixes stay in sync after admin changes. */
+/** Refresh homepage periodically so published mix embeds stay in sync after admin changes. */
 export const revalidate = 60;
 
 export default async function HomePage() {
@@ -24,9 +26,9 @@ export default async function HomePage() {
   let featuredMixes:
     | {
         id: string;
-        dj_name: string;
-        mix_title: string;
-        mix_link: string | null;
+        title: string;
+        dj_name: string | null;
+        mix_url: string;
         platform: string | null;
       }[]
     | null = null;
@@ -57,9 +59,9 @@ export default async function HomePage() {
 
     const [{ data: mixes }, { data: videos }, { data: events }] = await Promise.all([
       supabase
-        .from("dj_mixes")
-        .select("id, dj_name, mix_title, mix_link, platform")
-        .eq("status", "featured")
+        .from("embedded_mixes")
+        .select("id, title, dj_name, mix_url, platform")
+        .eq("published", true)
         .order("created_at", { ascending: false })
         .limit(6),
       supabase
@@ -237,7 +239,7 @@ export default async function HomePage() {
             Featured DJ mixes
           </h2>
           <p className="mx-auto mt-2 max-w-lg text-center text-sm text-zinc-300">
-            Handpicked sets from The Listening Xperience.
+            Handpicked sets from Mixcloud, SoundCloud, and more.
           </p>
 
           {!hasSupabaseConfig ? (
@@ -246,33 +248,48 @@ export default async function HomePage() {
             </p>
           ) : featuredMixes && featuredMixes.length > 0 ? (
             <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {featuredMixes.map((mix) => (
-                <li key={mix.id}>
-                  <article className="panel-subtle flex h-full flex-col p-5">
-                    <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
-                      {mix.platform?.trim() ? mix.platform : "Mix"}
-                    </p>
-                    <h3 className="mt-2 text-lg font-semibold leading-snug text-white">
-                      {mix.mix_title}
-                    </h3>
-                    <p className="mt-1 text-sm text-zinc-300">{mix.dj_name}</p>
-                    <div className="mt-5 mt-auto pt-2">
-                      {mix.mix_link?.trim() ? (
+              {featuredMixes.map((mix) => {
+                const embed = getMixEmbed(mix.mix_url);
+                const platformLabel = mix.platform?.trim()
+                  ? mixEmbedPlatformLabel(mix.platform)
+                  : embed.label;
+                return (
+                  <li key={mix.id}>
+                    <article className="panel-subtle flex h-full flex-col p-5">
+                      {embed.embedSrc ? (
+                        <div className="mb-4 overflow-hidden rounded-lg border border-white/10 bg-black/30">
+                          <LazyMixEmbed
+                            embedSrc={embed.embedSrc}
+                            title={mix.title}
+                            allow={embed.allow}
+                            height={embed.height}
+                            platformLabel={platformLabel}
+                          />
+                        </div>
+                      ) : null}
+                      <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
+                        {platformLabel}
+                      </p>
+                      <h3 className="mt-2 text-lg font-semibold leading-snug text-white">
+                        {mix.title}
+                      </h3>
+                      {mix.dj_name?.trim() ? (
+                        <p className="mt-1 text-sm text-zinc-300">{mix.dj_name}</p>
+                      ) : null}
+                      <div className="mt-5 mt-auto pt-2">
                         <a
-                          href={mix.mix_link.trim()}
+                          href={mix.mix_url}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="ui-btn-primary inline-flex items-center justify-center"
                         >
                           Open mix
                         </a>
-                      ) : (
-                        <span className="text-xs text-zinc-600">Link coming soon</span>
-                      )}
-                    </div>
-                  </article>
-                </li>
-              ))}
+                      </div>
+                    </article>
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             <p className="mt-8 text-center text-sm text-zinc-500">No featured mixes yet.</p>

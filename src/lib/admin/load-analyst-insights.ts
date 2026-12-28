@@ -35,7 +35,7 @@ export type AnalystInsightsPayload = {
     totalMixes: number;
     pendingMixes: number;
     featuredMixes: number;
-    /** Mixes neither pending nor featured (custom statuses, etc.) */
+    /** Mix submissions that are not pending. */
     otherMixes: number;
     publishedVideos: number;
     draftVideos: number;
@@ -323,7 +323,7 @@ export async function loadAnalystInsights(
     supabase.from("dj_mixes").select("*", { count: "exact", head: true }).gte("created_at", d7),
     supabase.from("dj_mixes").select("*", { count: "exact", head: true }).gte("created_at", d30),
     supabase.from("dj_mixes").select("*", { count: "exact", head: true }).eq("status", "pending"),
-    supabase.from("dj_mixes").select("*", { count: "exact", head: true }).eq("status", "featured"),
+    supabase.from("embedded_mixes").select("*", { count: "exact", head: true }).eq("published", true),
     supabase.from("videos").select("*", { count: "exact", head: true }).eq("published", true),
     supabase.from("videos").select("*", { count: "exact", head: true }).eq("published", false),
     supabase.from("videos").select("*", { count: "exact", head: true }).gte("created_at", d7),
@@ -408,7 +408,7 @@ export async function loadAnalystInsights(
       totalMixes,
       pendingMixes,
       featuredMixes,
-      otherMixes: Math.max(0, totalMixes - pendingMixes - featuredMixes),
+      otherMixes: Math.max(0, totalMixes - pendingMixes),
       publishedVideos: videosPubRes.count ?? 0,
       draftVideos: videosDraftRes.count ?? 0,
       publishedPhotos: photosPubRes.count ?? 0,

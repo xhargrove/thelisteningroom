@@ -26,7 +26,7 @@ export function insightsExportRows(data: AnalystInsightsPayload): InsightsExport
     { section: "Inventory", metric: "Emails (total)", value: String(data.inventory.totalEmails) },
     { section: "Inventory", metric: "Mixes (total)", value: String(data.inventory.totalMixes) },
     { section: "Inventory", metric: "Mixes pending", value: String(data.inventory.pendingMixes) },
-    { section: "Inventory", metric: "Mixes featured", value: String(data.inventory.featuredMixes) },
+    { section: "Inventory", metric: "Homepage mix embeds", value: String(data.inventory.featuredMixes) },
     { section: "Inventory", metric: "Videos published", value: String(data.inventory.publishedVideos) },
     { section: "Inventory", metric: "Videos draft", value: String(data.inventory.draftVideos) },
     { section: "Inventory", metric: "Photos published", value: String(data.inventory.publishedPhotos) },

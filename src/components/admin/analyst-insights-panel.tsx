@@ -160,7 +160,7 @@ export function AnalystInsightsPanel({ data }: { data: AnalystInsightsPayload })
           <StatCard label="Emails (total)" value={inv.totalEmails} />
           <StatCard label="Mixes (total)" value={inv.totalMixes} />
           <StatCard label="Mixes pending" value={inv.pendingMixes} />
-          <StatCard label="Mixes featured" value={inv.featuredMixes} />
+          <StatCard label="Homepage mix embeds" value={inv.featuredMixes} />
           <StatCard label="Mixes other status" value={inv.otherMixes} />
           <StatCard label="Videos published" value={inv.publishedVideos} />
           <StatCard label="Videos draft" value={inv.draftVideos} />

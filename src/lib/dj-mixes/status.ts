@@ -1,4 +1,4 @@
-/** Admin + public visibility; homepage shows `featured` only. */
+/** Admin review statuses for public mix submissions. Homepage embeds are managed separately. */
 export const DJ_MIX_STATUSES = ["pending", "approved", "rejected", "featured"] as const;
 
 export type DjMixStatus = (typeof DJ_MIX_STATUSES)[number];

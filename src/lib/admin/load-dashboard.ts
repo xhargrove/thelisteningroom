@@ -5,7 +5,7 @@ export type AdminDashboardStats = {
   totalEmails: number;
   totalMixes: number;
   pendingMixes: number;
-  featuredMixes: number;
+  publishedEmbeds: number;
   publishedVideos: number;
   publishedPhotos: number;
   upcomingEvents: number;
@@ -19,7 +19,7 @@ function emptyStats(): AdminDashboardStats {
     totalEmails: 0,
     totalMixes: 0,
     pendingMixes: 0,
-    featuredMixes: 0,
+    publishedEmbeds: 0,
     publishedVideos: 0,
     publishedPhotos: 0,
     upcomingEvents: 0,
@@ -41,7 +41,7 @@ export async function loadAdminStats(
     emailsCountRes,
     mixesCountRes,
     pendingCountRes,
-    featuredCountRes,
+    publishedEmbedsCountRes,
     publishedVideosCountRes,
     publishedPhotosCountRes,
     upcomingEventsCountRes,
@@ -49,7 +49,7 @@ export async function loadAdminStats(
     supabase.from("emails").select("*", { count: "exact", head: true }),
     supabase.from("dj_mixes").select("*", { count: "exact", head: true }),
     supabase.from("dj_mixes").select("*", { count: "exact", head: true }).eq("status", "pending"),
-    supabase.from("dj_mixes").select("*", { count: "exact", head: true }).eq("status", "featured"),
+    supabase.from("embedded_mixes").select("*", { count: "exact", head: true }).eq("published", true),
     supabase.from("videos").select("*", { count: "exact", head: true }).eq("published", true),
     supabase.from("photos").select("*", { count: "exact", head: true }).eq("published", true),
     supabase.from("events").select("*", { count: "exact", head: true }).gte("event_date", nowIso),
@@ -59,7 +59,7 @@ export async function loadAdminStats(
     emailsCountRes.error,
     mixesCountRes.error,
     pendingCountRes.error,
-    featuredCountRes.error,
+    publishedEmbedsCountRes.error,
     publishedVideosCountRes.error,
     publishedPhotosCountRes.error,
     upcomingEventsCountRes.error,
@@ -74,7 +74,7 @@ export async function loadAdminStats(
       totalEmails: emailsCountRes.count ?? 0,
       totalMixes: mixesCountRes.count ?? 0,
       pendingMixes: pendingCountRes.count ?? 0,
-      featuredMixes: featuredCountRes.count ?? 0,
+      publishedEmbeds: publishedEmbedsCountRes.count ?? 0,
       publishedVideos: publishedVideosCountRes.count ?? 0,
       publishedPhotos: publishedPhotosCountRes.count ?? 0,
       upcomingEvents: upcomingEventsCountRes.count ?? 0,
@@ -93,16 +93,51 @@ async function loadRows<T>(
   return { rows: data ?? [], loadError: null };
 }
 
+type DatedRow = { id: string; created_at: string };
+
+/** Newest upload first, with id as a stable tiebreaker. */
+export function sortNewestFirst<T extends DatedRow>(rows: T[]): T[] {
+  return [...rows].sort((a, b) => {
+    const byDate = b.created_at.localeCompare(a.created_at);
+    if (byDate !== 0) return byDate;
+    return b.id.localeCompare(a.id);
+  });
+}
+
 export async function loadAdminEmails(supabase: SupabaseClient) {
-  return loadRows<TableRow<"emails">>(
-    supabase.from("emails").select("*").order("created_at", { ascending: false }).limit(150),
+  const result = await loadRows<TableRow<"emails">>(
+    supabase
+      .from("emails")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .limit(150),
   );
+  return { ...result, rows: sortNewestFirst(result.rows) };
 }
 
 export async function loadAdminMixes(supabase: SupabaseClient) {
-  return loadRows<TableRow<"dj_mixes">>(
-    supabase.from("dj_mixes").select("*").order("created_at", { ascending: false }).limit(150),
+  const result = await loadRows<TableRow<"dj_mixes">>(
+    supabase
+      .from("dj_mixes")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .limit(150),
   );
+  return { ...result, rows: sortNewestFirst(result.rows) };
+}
+
+export async function loadAdminEmbeddedMixes(supabase: SupabaseClient) {
+  const result = await loadRows<TableRow<"embedded_mixes">>(
+    supabase
+      .from("embedded_mixes")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .limit(150),
+  );
+  return { ...result, rows: sortNewestFirst(result.rows) };
 }
 
 export async function loadAdminVideos(supabase: SupabaseClient) {

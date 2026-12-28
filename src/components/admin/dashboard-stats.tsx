@@ -2,7 +2,7 @@ type Stats = {
   totalEmails: number;
   totalMixes: number;
   pendingMixes: number;
-  featuredMixes: number;
+  publishedEmbeds: number;
   publishedVideos: number;
   publishedPhotos: number;
   upcomingEvents: number;
@@ -12,7 +12,7 @@ const items: { key: keyof Stats; label: string }[] = [
   { key: "totalEmails", label: "Emails collected" },
   { key: "totalMixes", label: "DJ mix submissions" },
   { key: "pendingMixes", label: "Pending mixes" },
-  { key: "featuredMixes", label: "Featured (homepage)" },
+  { key: "publishedEmbeds", label: "Homepage mix embeds" },
   { key: "publishedVideos", label: "Published videos" },
   { key: "publishedPhotos", label: "Published photos" },
   { key: "upcomingEvents", label: "Upcoming events" },

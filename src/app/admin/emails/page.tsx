@@ -20,7 +20,7 @@ export default async function AdminEmailsPage() {
     <AdminShell
       email={user.email}
       title="Emails"
-      description="Newsletter and signup addresses."
+      description="Newsletter and signup addresses. Newest uploads appear first."
       actions={
         <a href="/admin/export/emails" className="ui-btn-ghost inline-flex items-center px-3 py-1.5">
           Export emails CSV

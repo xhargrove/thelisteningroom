@@ -1,4 +1,5 @@
 import { buildCsv, csvResponse } from "@/lib/admin/csv";
+import { sortNewestFirst } from "@/lib/admin/load-dashboard";
 import { requireAdminServiceRoleClient } from "@/lib/admin/require-admin";
 import { formatEmailRole } from "@/lib/email-signup/roles";
 import type { TableRow } from "@/types/database";
@@ -24,13 +25,14 @@ export async function GET() {
     const { data, error } = await supabase
       .from("emails")
       .select("*")
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false });
 
     if (error) {
       return new Response(error.message, { status: 500 });
     }
 
-    const rows = ((data ?? []) as EmailRow[]).map((row) => ({
+    const rows = sortNewestFirst((data ?? []) as EmailRow[]).map((row) => ({
       id: row.id,
       name: row.name,
       email: row.email,

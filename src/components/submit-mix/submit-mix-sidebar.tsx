@@ -44,9 +44,10 @@ export function SubmitMixSidebar() {
             </svg>
           </div>
           <div>
-            <h2 className="mb-1 text-lg font-semibold text-white">Get featured</h2>
+            <h2 className="mb-1 text-lg font-semibold text-white">Get reviewed</h2>
             <p className="text-sm text-zinc-500">
-              Approved mixes can appear on the homepage for the community to discover.
+              The team reviews every submission. Homepage mixes are curated separately from Mixcloud,
+              SoundCloud, and similar links.
             </p>
           </div>
         </div>
