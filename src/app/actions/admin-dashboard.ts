@@ -57,7 +57,7 @@ function parsePhotoUrlList(value: FormDataEntryValue | null): string[] {
 
 const EVENT_FLYER_MAX_BYTES = 10 * 1024 * 1024;
 const EVENT_FLYER_ALLOWED_MIME = new Set(["image/jpeg", "image/png", "image/webp"]);
-const PHOTO_UPLOAD_MAX_BYTES = 10 * 1024 * 1024;
+const PHOTO_UPLOAD_MAX_BYTES = 50 * 1024 * 1024;
 const PHOTO_ALLOWED_MIME = new Set([
   "image/jpeg",
   "image/png",
@@ -161,7 +161,7 @@ export async function requestPhotoUploadSlot(formData: FormData) {
       return { ok: false as const, message: "Invalid photo file." };
     }
     if (size > PHOTO_UPLOAD_MAX_BYTES) {
-      return { ok: false as const, message: "Photo must be 10MB or smaller." };
+      return { ok: false as const, message: "Photo must be 50MB or smaller." };
     }
     if (!isAllowedPhotoMime(mime, filename)) {
       return { ok: false as const, message: "Photo must be JPG, PNG, WebP, GIF, or AVIF." };

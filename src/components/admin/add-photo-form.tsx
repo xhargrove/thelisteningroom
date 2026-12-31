@@ -52,6 +52,7 @@ export function AddPhotoForm() {
                 token: slot.token,
                 file: photoFile,
                 contentType: photoFile.type || "application/octet-stream",
+                signedUploadUrl: slot.signedUrl,
               });
             } catch (error) {
               setMessage(error instanceof Error ? error.message : "Could not upload photo.");
@@ -123,7 +124,9 @@ export function AddPhotoForm() {
           </span>
         </label>
         <label className="flex flex-col gap-1.5 sm:col-span-2">
-          <span className="text-xs text-zinc-400">Or upload photos (JPG/PNG/WebP/GIF/AVIF)</span>
+          <span className="text-xs text-zinc-400">
+            Or upload photos (JPG/PNG/WebP/GIF/AVIF, 50MB max each)
+          </span>
           <input
             type="file"
             name="photo_files"
