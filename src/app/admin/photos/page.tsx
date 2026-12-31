@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AdminServiceRoleWarning } from "@/components/admin/admin-service-role-warning";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { PhotosManager } from "@/components/admin/dashboard-tables";
+import { PHOTOS_SUBNAV } from "@/lib/admin/admin-nav";
 import { loadAdminPhotos } from "@/lib/admin/load-dashboard";
 import { isServiceRoleConfigured, requireAdminPageDb } from "@/lib/admin/require-admin-page";
 
@@ -19,8 +20,9 @@ export default async function AdminPhotosPage() {
   return (
     <AdminShell
       email={user.email}
-      title="Photos"
-      description="Add and edit photo posts for the public gallery."
+      title="Photo posts"
+      description="Edit gallery posts and upload a showcase photo for each link."
+      subnav={PHOTOS_SUBNAV}
       actions={
         <a href="/admin/export/photos" className="ui-btn-ghost inline-flex items-center px-3 py-1.5">
           Export photos CSV

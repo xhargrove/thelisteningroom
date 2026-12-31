@@ -131,7 +131,7 @@ export function MixesTable({ mixes }: { mixes: TableRow<"dj_mixes">[] }) {
     <SectionCard
       id="mixes"
       title="DJ mix submissions"
-      description="Review public submissions. Homepage mixes are added as embeds above. Delete spam permanently. Newest uploads appear first."
+      description="Review public submissions. Delete spam permanently. Newest uploads appear first."
     >
       <TableShell empty={mixes.length === 0}>
         <table className="min-w-[1180px] w-full text-left text-sm">
@@ -159,23 +159,30 @@ export function MixesTable({ mixes }: { mixes: TableRow<"dj_mixes">[] }) {
   );
 }
 
-export function VideosManager({
-  videos,
-  muxUploadEnabled = false,
-}: {
-  videos: TableRow<"videos">[];
-  muxUploadEnabled?: boolean;
-}) {
+export function VideosAddPanel({ muxUploadEnabled = false }: { muxUploadEnabled?: boolean }) {
   return (
     <SectionCard
-      id="videos"
-      title="Video manager"
-      description="Edit existing rows in the table (light fields), then Save—scroll the table horizontally to reach Actions. Public /videos shows published items only."
+      id="add-video"
+      title="Add video"
+      description="Upload a file or paste a video URL. New videos stay drafts until you publish them in the library."
     >
       <div className="space-y-5">
         <VideoDeliveryGuidance />
         <AddVideoForm />
         {muxUploadEnabled ? <MuxUploadForm /> : null}
+      </div>
+    </SectionCard>
+  );
+}
+
+export function VideosManager({ videos }: { videos: TableRow<"videos">[] }) {
+  return (
+    <SectionCard
+      id="videos"
+      title="Video library"
+      description="Edit existing rows in the table (light fields), then Save—scroll the table horizontally to reach Actions. Public /videos shows published items only."
+    >
+      <div className="space-y-5">
         <TableShell empty={videos.length === 0}>
           <table className="min-w-[960px] w-full text-left text-sm">
             <thead>
@@ -200,25 +207,46 @@ export function VideosManager({
   );
 }
 
+export function PhotosAddPanel() {
+  return (
+    <SectionCard
+      id="add-photo"
+      title="Add photo post"
+      description="Paste a gallery link, upload a showcase photo, then save the post."
+    >
+      <AddPhotoForm />
+    </SectionCard>
+  );
+}
+
 export function PhotosManager({ photos }: { photos: TableRow<"photos">[] }) {
   return (
     <SectionCard
       id="photos"
-      title="Photo manager"
-      description="Add a new post with the form above. For an existing post, use Upload showcase photo on that card, then click Save."
+      title="Photo posts"
+      description="For an existing post, use Upload showcase photo on that card, then click Save."
     >
-      <div className="space-y-5">
-        <AddPhotoForm />
-        {photos.length === 0 ? (
-          <p className="text-sm text-zinc-400">Nothing here yet.</p>
-        ) : (
-          <div className="space-y-4">
-            {photos.map((row) => (
-              <PhotoEditorRow key={row.id} post={row} />
-            ))}
-          </div>
-        )}
-      </div>
+      {photos.length === 0 ? (
+        <p className="text-sm text-zinc-400">Nothing here yet.</p>
+      ) : (
+        <div className="space-y-4">
+          {photos.map((row) => (
+            <PhotoEditorRow key={row.id} post={row} />
+          ))}
+        </div>
+      )}
+    </SectionCard>
+  );
+}
+
+export function EventsAddPanel() {
+  return (
+    <SectionCard
+      id="add-event"
+      title="Add event"
+      description="Create a new event with date, location, flyer, and RSVP link."
+    >
+      <AddEventForm />
     </SectionCard>
   );
 }
@@ -228,10 +256,9 @@ export function EventsManager({ events }: { events: TableRow<"events">[] }) {
     <SectionCard
       id="events"
       title="Event manager"
-      description="Add, edit, and remove events. Use ↑ / ↓ under Public order so the first upcoming row matches who you want featured on /events (not always earliest date)."
+      description="Edit and remove events. Use ↑ / ↓ under Public order so the first upcoming row matches who you want featured on /events (not always earliest date)."
     >
       <div className="space-y-5">
-        <AddEventForm />
         <TableShell empty={events.length === 0}>
           <table className="min-w-[1420px] w-full text-left text-sm">
             <thead>

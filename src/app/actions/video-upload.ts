@@ -140,6 +140,7 @@ export async function registerUploadedVideo(formData: FormData) {
 
     revalidatePath("/admin");
     revalidatePath("/admin/videos");
+    revalidatePath("/admin/videos/new");
     revalidatePath("/videos");
     revalidatePath("/");
     return { ok: true as const };

@@ -21,7 +21,10 @@ function sanitizeFileName(name: string): string {
 function revalidateMerch() {
   revalidatePath("/merch");
   revalidatePath("/merch/[slug]", "page");
+  revalidatePath("/admin");
   revalidatePath("/admin/merch");
+  revalidatePath("/admin/merch/new");
+  revalidatePath("/admin/merch/orders");
 }
 
 export async function requestMerchImageUploadSlot(formData: FormData) {
@@ -302,7 +305,9 @@ export async function setOrderFulfilled(orderId: string, fulfilled: boolean): Pr
       })
       .eq("id", orderId);
     if (error) return { ok: false, message: friendlySupabaseError(error.message, "Could not update order.") };
+    revalidatePath("/admin");
     revalidatePath("/admin/merch");
+    revalidatePath("/admin/merch/orders");
     return { ok: true };
   } catch (error) {
     return { ok: false, message: error instanceof Error ? error.message : "Could not update order." };

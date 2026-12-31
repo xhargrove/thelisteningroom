@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AdminLogoutButton } from "@/components/admin/admin-logout-button";
+import { AdminSubnav, type AdminSubnavLink } from "@/components/admin/admin-subnav";
 import { DashboardNav } from "@/components/admin/dashboard-nav";
 
 export function AdminShell({
@@ -7,12 +8,14 @@ export function AdminShell({
   title,
   description,
   actions,
+  subnav,
   children,
 }: {
   email: string | undefined;
   title: string;
   description?: ReactNode;
   actions?: ReactNode;
+  subnav?: AdminSubnavLink[];
   children: ReactNode;
 }) {
   return (
@@ -31,6 +34,7 @@ export function AdminShell({
 
       <div className="mt-6">
         <DashboardNav />
+        {subnav?.length ? <AdminSubnav links={subnav} /> : null}
       </div>
 
       {children}

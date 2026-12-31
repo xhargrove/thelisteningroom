@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { AdminServiceRoleWarning } from "@/components/admin/admin-service-role-warning";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { VideosManager } from "@/components/admin/dashboard-tables";
+import { VIDEOS_SUBNAV } from "@/lib/admin/admin-nav";
 import { loadAdminVideos } from "@/lib/admin/load-dashboard";
 import { isServiceRoleConfigured, requireAdminPageDb } from "@/lib/admin/require-admin-page";
-import { hasMuxCredentials } from "@/lib/mux/mux-api";
 
 export const metadata: Metadata = {
   title: "Videos · Admin",
@@ -21,7 +21,8 @@ export default async function AdminVideosPage() {
     <AdminShell
       email={user.email}
       title="Videos"
-      description="Add, publish, and edit clips that appear on the public videos page."
+      description="Publish and edit clips that appear on the public videos page."
+      subnav={VIDEOS_SUBNAV}
       actions={
         <a href="/admin/export/videos" className="ui-btn-ghost inline-flex items-center px-3 py-1.5">
           Export videos CSV
@@ -35,7 +36,7 @@ export default async function AdminVideosPage() {
       ) : null}
       {!isServiceRoleConfigured() ? <AdminServiceRoleWarning /> : null}
       <div className="mt-8">
-        <VideosManager videos={rows} muxUploadEnabled={hasMuxCredentials()} />
+        <VideosManager videos={rows} />
       </div>
     </AdminShell>
   );

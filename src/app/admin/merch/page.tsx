@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { AdminShell } from "@/components/admin/admin-shell";
-import { MerchProductForm, type AdminProduct } from "@/components/admin/merch-product-form";
 import { MerchProductRow } from "@/components/admin/merch-product-row";
-import { OrderFulfilledButton } from "@/components/admin/order-fulfilled-button";
 import { SectionCard } from "@/components/admin/section-card";
+import { MERCH_SUBNAV } from "@/lib/admin/admin-nav";
 import { requireAdminPageDb } from "@/lib/admin/require-admin-page";
-import { formatMoney } from "@/lib/merch/format";
 import { coercePhotoUrls } from "@/lib/photos/media-urls";
+import type { AdminProduct } from "@/components/admin/merch-product-form";
 
 export const metadata: Metadata = {
   title: "TLX Store · Admin",
@@ -15,38 +14,14 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-type OrderItem = { name?: string; variant_label?: string | null; qty?: number };
-type Address = {
-  name?: string | null;
-  address?: {
-    line1?: string | null;
-    line2?: string | null;
-    city?: string | null;
-    state?: string | null;
-    postal_code?: string | null;
-    country?: string | null;
-  } | null;
-};
-
-function formatAddress(value: unknown): string {
-  const a = value as Address | null;
-  if (!a?.address) return "";
-  const { line1, line2, city, state, postal_code } = a.address;
-  return [a.name, line1, line2, [city, state, postal_code].filter(Boolean).join(" ")]
-    .filter(Boolean)
-    .join(", ");
-}
-
 export default async function AdminMerchPage() {
   const { user, db } = await requireAdminPageDb();
-  const [productsRes, variantsRes, ordersRes] = await Promise.all([
+  const [productsRes, variantsRes] = await Promise.all([
     db.from("products").select("*").order("sort_order", { ascending: true }).order("created_at", { ascending: false }),
     db.from("product_variants").select("*").order("sort_order", { ascending: true }),
-    db.from("orders").select("*").order("created_at", { ascending: false }).limit(200),
   ]);
 
-  const loadError =
-    productsRes.error?.message ?? variantsRes.error?.message ?? ordersRes.error?.message ?? null;
+  const loadError = productsRes.error?.message ?? variantsRes.error?.message ?? null;
 
   const products: AdminProduct[] = (productsRes.data ?? []).map((p) => ({
     id: p.id,
@@ -60,14 +35,13 @@ export default async function AdminMerchPage() {
       .filter((v) => v.product_id === p.id)
       .map((v) => ({ label: v.label, stock: v.stock_quantity })),
   }));
-  const orders = ordersRes.data ?? [];
-  const openOrders = orders.filter((o) => o.status === "paid").length;
 
   return (
     <AdminShell
       email={user.email}
-      title="TLX Store"
-      description="Manage products, sizes and stock, then fulfill orders (shipped or event pickup)."
+      title="Store products"
+      description="Manage products, sizes, stock, and shop visibility."
+      subnav={MERCH_SUBNAV}
     >
       {loadError ? (
         <p className="mt-8 rounded-lg border border-amber-500/30 bg-amber-950/25 px-4 py-3 text-sm text-amber-100">
@@ -76,12 +50,12 @@ export default async function AdminMerchPage() {
         </p>
       ) : null}
 
-      <div className="mt-10 space-y-8">
+      <div className="mt-10">
         <SectionCard id="products" title="Products" description="Hidden products are not visible in the shop.">
           {products.length === 0 ? (
-            <p className="mb-6 text-sm text-zinc-400">No products yet. Add your first one below.</p>
+            <p className="text-sm text-zinc-400">No products yet. Add your first one from Add product.</p>
           ) : (
-            <ul className="mb-6 space-y-3">
+            <ul className="space-y-3">
               {products.map((product, i) => (
                 <MerchProductRow
                   key={product.id}
@@ -91,87 +65,6 @@ export default async function AdminMerchPage() {
                 />
               ))}
             </ul>
-          )}
-          <MerchProductForm />
-        </SectionCard>
-
-        <SectionCard
-          id="orders"
-          title={`Orders${openOrders ? ` · ${openOrders} to fulfill` : ""}`}
-          description="Paid orders appear here automatically via the Stripe webhook."
-        >
-          <div className="mb-4">
-            <a
-              href="/admin/export/merch-orders"
-              className="ui-btn-ghost inline-block px-3 py-1.5 text-sm"
-            >
-              Export CSV
-            </a>
-          </div>
-          {orders.length === 0 ? (
-            <p className="text-sm text-zinc-400">No orders yet.</p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[56rem] text-left text-sm">
-                <thead className="text-xs uppercase tracking-wide text-zinc-500">
-                  <tr>
-                    <th className="py-2 pr-3">Date</th>
-                    <th className="py-2 pr-3">Customer</th>
-                    <th className="py-2 pr-3">Items</th>
-                    <th className="py-2 pr-3">Method</th>
-                    <th className="py-2 pr-3">Total</th>
-                    <th className="py-2 pr-3">Status</th>
-                    <th className="py-2" />
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/10 text-zinc-300">
-                  {orders.map((order) => {
-                    const items = (Array.isArray(order.items) ? order.items : []) as OrderItem[];
-                    const address = formatAddress(order.shipping_address);
-                    return (
-                      <tr key={order.id} className="align-top">
-                        <td className="py-3 pr-3 whitespace-nowrap">
-                          {new Date(order.created_at).toLocaleDateString("en-US")}
-                        </td>
-                        <td className="py-3 pr-3">
-                          <p className="text-white">{order.customer_name ?? "—"}</p>
-                          <p className="text-xs text-zinc-500">{order.customer_email ?? ""}</p>
-                        </td>
-                        <td className="py-3 pr-3">
-                          {items.map((item, i) => (
-                            <p key={i}>
-                              {item.qty}× {item.name}
-                              {item.variant_label ? ` (${item.variant_label})` : ""}
-                            </p>
-                          ))}
-                          {order.oversold ? (
-                            <p className="mt-1 text-xs font-medium text-amber-300">
-                              Oversold — stock ran out; review before fulfilling
-                            </p>
-                          ) : null}
-                        </td>
-                        <td className="py-3 pr-3">
-                          {order.fulfillment_method === "pickup" ? "Event pickup" : "Ship"}
-                          {address ? <p className="text-xs text-zinc-500">{address}</p> : null}
-                        </td>
-                        <td className="py-3 pr-3 whitespace-nowrap">
-                          {formatMoney(order.amount_total, order.currency)}
-                        </td>
-                        <td className="py-3 pr-3 capitalize">{order.status}</td>
-                        <td className="py-3">
-                          {order.status !== "refunded" ? (
-                            <OrderFulfilledButton
-                              orderId={order.id}
-                              fulfilled={order.status === "fulfilled"}
-                            />
-                          ) : null}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
           )}
         </SectionCard>
       </div>

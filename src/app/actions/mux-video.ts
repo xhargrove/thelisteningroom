@@ -141,6 +141,7 @@ export async function saveMuxVideoEntry(payload: {
 
     revalidatePath("/admin");
     revalidatePath("/admin/videos");
+    revalidatePath("/admin/videos/new");
     revalidatePath("/videos");
     revalidatePath("/");
     return { ok: true };

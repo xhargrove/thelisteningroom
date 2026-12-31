@@ -6,9 +6,12 @@ import { useRouter } from "next/navigation";
 const HASH_ROUTES: Record<string, string> = {
   emails: "/admin/emails",
   mixes: "/admin/mixes",
+  "homepage-mixes": "/admin/mixes/homepage",
   videos: "/admin/videos",
   photos: "/admin/photos",
   events: "/admin/events",
+  products: "/admin/merch",
+  orders: "/admin/merch/orders",
 };
 
 /** Old dashboard bookmarks used /admin#emails and similar hashes. */

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AdminFeatureHub } from "@/components/admin/admin-feature-hub";
 import { AdminHashRedirect } from "@/components/admin/admin-hash-redirect";
 import { AdminServiceRoleWarning } from "@/components/admin/admin-service-role-warning";
 import { AdminShell } from "@/components/admin/admin-shell";
@@ -48,19 +49,7 @@ export default async function AdminPage() {
     <AdminShell
       email={user.email}
       title="Dashboard"
-      actions={
-        <>
-          <a href="/admin/analyst" className="ui-btn-ghost inline-flex items-center px-3 py-1.5">
-            App insights
-          </a>
-          <a href="/admin/export/emails" className="ui-btn-ghost inline-flex items-center px-3 py-1.5">
-            Export emails CSV
-          </a>
-          <a href="/admin/export/mixes" className="ui-btn-ghost inline-flex items-center px-3 py-1.5">
-            Export mixes CSV
-          </a>
-        </>
-      }
+      description="Open a feature below. Each part of the site has its own page."
     >
       <AdminHashRedirect />
 
@@ -74,11 +63,7 @@ export default async function AdminPage() {
 
       <div className="mt-8 space-y-6">
         <DashboardStats stats={dashboard.stats} />
-        <p className="text-sm leading-relaxed text-zinc-400">
-          Open a category above to manage that part of the site. Manager tables are wide: scroll
-          horizontally (trackpad swipe or shift + mouse wheel) to reach every column, including{" "}
-          <span className="text-zinc-200">Save</span>. Editable cells use light (zinc) input fields.
-        </p>
+        <AdminFeatureHub stats={dashboard.stats} />
         <AdminDeployHint />
       </div>
     </AdminShell>

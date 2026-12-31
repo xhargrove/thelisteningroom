@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AdminServiceRoleWarning } from "@/components/admin/admin-service-role-warning";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { EventsManager } from "@/components/admin/dashboard-tables";
+import { EVENTS_SUBNAV } from "@/lib/admin/admin-nav";
 import { loadAdminEvents } from "@/lib/admin/load-dashboard";
 import { isServiceRoleConfigured, requireAdminPageDb } from "@/lib/admin/require-admin-page";
 
@@ -20,7 +21,8 @@ export default async function AdminEventsPage() {
     <AdminShell
       email={user.email}
       title="Events"
-      description="Add, edit, reorder, and remove upcoming events."
+      description="Edit, reorder, and remove upcoming events."
+      subnav={EVENTS_SUBNAV}
       actions={
         <a href="/admin/export/events" className="ui-btn-ghost inline-flex items-center px-3 py-1.5">
           Export events CSV
