@@ -596,7 +596,7 @@ export async function createPhotoPost(formData: FormData) {
 
     const mediaUrls = parsePhotoUrlList(mediaRaw);
     if (mediaUrls.length === 0) {
-      return { ok: false as const, message: "Add at least one photo URL." };
+      return { ok: false as const, message: "Add a photo URL, gallery link, or upload a photo." };
     }
 
     const row: TableInsert<"photos"> = {
@@ -648,7 +648,7 @@ export async function updatePhotoPost(formData: FormData) {
 
     const mediaUrls = parsePhotoUrlList(mediaRaw);
     if (mediaUrls.length === 0) {
-      return { ok: false as const, message: "Add at least one photo URL." };
+      return { ok: false as const, message: "Add a photo URL, gallery link, or upload a photo." };
     }
 
     const patch: TableUpdate<"photos"> = {

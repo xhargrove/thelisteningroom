@@ -1,5 +1,5 @@
 import { PhotoCarousel } from "@/components/photos/photo-carousel";
-import { coercePhotoUrls, isDirectImageUrl } from "@/lib/photos/media-urls";
+import { coercePhotoUrls, isDirectImageUrl, photoPostOpenLink } from "@/lib/photos/media-urls";
 import { formatGalleryDate } from "@/lib/dates/format-gallery-date";
 import type { TableRow } from "@/types/database";
 
@@ -11,7 +11,7 @@ export function PhotoCard({ post, index = 0 }: { post: PhotoPost; index?: number
     return null;
   }
   const images = mediaUrls.filter(isDirectImageUrl);
-  const fallbackLink = post.link_url?.trim() || mediaUrls[0];
+  const fallbackLink = photoPostOpenLink(post.link_url, mediaUrls);
   const posted = formatGalleryDate(post.created_at);
   const count = images.length;
   const orbFlip = index % 2 === 0;

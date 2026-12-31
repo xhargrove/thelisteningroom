@@ -2,11 +2,11 @@ import type { Json } from "@/types/database";
 
 /** Admin guidance; media_urls accepts any valid URL (legacy album links keep working). */
 export const DIRECT_IMAGE_URL_REQUIREMENT =
-  "Inline thumbnails on /photos need direct image URLs (.jpg, .png, .webp, .gif, .avif). Share or album links still save—the post shows “Open link” instead of a carousel.";
+  "Share or album links still save. Upload a photo to showcase that link on /photos, or paste direct image URLs (.jpg, .png, .webp, .gif, .avif).";
 
 /** Extra context for Google Photos-style URLs. */
 export const PHOTO_GALLERY_LINK_EXPLAINER =
-  "Album links (e.g. photos.app.goo.gl) are saved as links. To show images inside the gallery tile, upload files here or paste URLs that point straight at an image file.";
+  "Album links (e.g. photos.app.goo.gl) stay as the Open photo link. Upload a cover photo so the gallery tile shows an image instead of the placeholder.";
 
 export function coercePhotoUrls(value: Json): string[] {
   if (!Array.isArray(value)) return [];
@@ -28,4 +28,13 @@ export function isDirectImageUrl(value: string): boolean {
   } catch {
     return false;
   }
+}
+
+/** Prefer the post link, then a gallery/share URL, then the first media URL. */
+export function photoPostOpenLink(linkUrl: string | null | undefined, mediaUrls: string[]): string | null {
+  const postLink = linkUrl?.trim();
+  if (postLink) return postLink;
+  const shareLink = mediaUrls.find((url) => !isDirectImageUrl(url));
+  if (shareLink) return shareLink;
+  return mediaUrls[0]?.trim() || null;
 }

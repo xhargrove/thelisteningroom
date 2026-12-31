@@ -205,29 +205,19 @@ export function PhotosManager({ photos }: { photos: TableRow<"photos">[] }) {
     <SectionCard
       id="photos"
       title="Photo manager"
-      description="Existing posts are editable in the table—change fields and click Save. Add new posts with the form above. You can save album/share URLs; inline thumbnails require direct image links or file upload."
+      description="Add a new post with the form above. For an existing post, use Upload showcase photo on that card, then click Save."
     >
       <div className="space-y-5">
         <AddPhotoForm />
-        <TableShell empty={photos.length === 0}>
-          <table className="min-w-[1220px] w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-white/10 text-xs uppercase tracking-wide text-zinc-400">
-                <th className="pb-3 pr-3 font-medium">Title</th>
-                <th className="pb-3 pr-3 font-medium">Caption</th>
-                <th className="pb-3 pr-3 font-medium">Link</th>
-                <th className="pb-3 pr-3 font-medium">Photo URLs</th>
-                <th className="pb-3 pr-3 font-medium">Published</th>
-                <th className="pb-3 font-medium text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/10">
-              {photos.map((row) => (
-                <PhotoEditorRow key={row.id} post={row} />
-              ))}
-            </tbody>
-          </table>
-        </TableShell>
+        {photos.length === 0 ? (
+          <p className="text-sm text-zinc-400">Nothing here yet.</p>
+        ) : (
+          <div className="space-y-4">
+            {photos.map((row) => (
+              <PhotoEditorRow key={row.id} post={row} />
+            ))}
+          </div>
+        )}
       </div>
     </SectionCard>
   );

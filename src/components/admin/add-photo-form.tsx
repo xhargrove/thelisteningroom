@@ -1,9 +1,8 @@
 "use client";
 
 import { createPhotoPost } from "@/app/actions/admin-dashboard";
-import { requestPhotoUploadSlot } from "@/app/actions/admin-dashboard";
 import { DIRECT_IMAGE_URL_REQUIREMENT, PHOTO_GALLERY_LINK_EXPLAINER } from "@/lib/photos/media-urls";
-import { uploadPhotoToSignedUrl } from "@/lib/photos/photo-upload";
+import { uploadPhotoFiles } from "@/lib/photos/upload-photo-files";
 import { useState, useTransition } from "react";
 
 export function AddPhotoForm() {
@@ -32,39 +31,23 @@ export function AddPhotoForm() {
               : [];
           const photoInput = form.elements.namedItem("photo_files") as HTMLInputElement | null;
           const photoFiles = photoInput?.files ? Array.from(photoInput.files) : [];
-          for (const photoFile of photoFiles) {
-            const uploadFd = new FormData();
-            uploadFd.set("filename", photoFile.name);
-            uploadFd.set("size", String(photoFile.size));
-            uploadFd.set("mime", photoFile.type || "application/octet-stream");
 
-            const slot = await requestPhotoUploadSlot(uploadFd);
-            if (!slot.ok) {
-              setMessage(slot.message ?? "Could not upload photo.");
-              setIsError(true);
-              return;
-            }
-
-            try {
-              await uploadPhotoToSignedUrl({
-                bucket: slot.bucket,
-                path: slot.path,
-                token: slot.token,
-                file: photoFile,
-                contentType: photoFile.type || "application/octet-stream",
-                signedUploadUrl: slot.signedUrl,
-              });
-            } catch (error) {
-              setMessage(error instanceof Error ? error.message : "Could not upload photo.");
-              setIsError(true);
-              return;
-            }
-
-            mergedUrls.push(slot.publicUrl);
+          try {
+            const uploadedUrls = await uploadPhotoFiles(photoFiles);
+            mergedUrls.push(...uploadedUrls);
+          } catch (error) {
+            setMessage(error instanceof Error ? error.message : "Could not upload photo.");
+            setIsError(true);
+            return;
           }
-          if (mergedUrls.length > 0) {
-            payload.set("media_urls", mergedUrls.join("\n"));
+
+          if (mergedUrls.length === 0) {
+            setMessage("Add a photo URL, gallery link, or upload a photo to showcase the link.");
+            setIsError(true);
+            return;
           }
+
+          payload.set("media_urls", mergedUrls.join("\n"));
           payload.delete("photo_files");
 
           const result = await createPhotoPost(payload);
@@ -110,13 +93,12 @@ export function AddPhotoForm() {
           />
         </label>
         <label className="flex flex-col gap-1.5 sm:col-span-2">
-          <span className="text-xs text-zinc-400">Photo URLs (one per line or comma-separated)</span>
+          <span className="text-xs text-zinc-400">Photo or gallery URLs (one per line or comma-separated)</span>
           <textarea
             name="media_urls"
-            required
             rows={4}
             disabled={isPending}
-            placeholder={"https://cdn.example.com/photo.jpg\nhttps://..."}
+            placeholder={"https://photos.app.goo.gl/...\nhttps://cdn.example.com/photo.jpg"}
             className="ui-input font-mono px-3 py-2 text-sm"
           />
           <span className="text-xs leading-snug text-zinc-500">
@@ -125,7 +107,7 @@ export function AddPhotoForm() {
         </label>
         <label className="flex flex-col gap-1.5 sm:col-span-2">
           <span className="text-xs text-zinc-400">
-            Or upload photos (JPG/PNG/WebP/GIF/AVIF, 50MB max each)
+            Upload a photo to showcase the link (JPG/PNG/WebP/GIF/AVIF, 50MB max each)
           </span>
           <input
             type="file"

@@ -172,7 +172,7 @@ export default async function HomePage() {
                   <div className="bg-gradient-to-r from-accent to-accent-secondary bg-clip-text text-3xl font-bold text-transparent">
                     100+
                   </div>
-                  <div className="mt-1 text-sm text-zinc-500">DJ sets</div>
+                  <div className="mt-1 text-sm text-zinc-500">Verified DJs</div>
                 </div>
                 <div>
                   <div className="bg-gradient-to-r from-accent to-accent-secondary bg-clip-text text-3xl font-bold text-transparent">
