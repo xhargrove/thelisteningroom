@@ -8,7 +8,7 @@ export function PageShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen flex-col bg-night">
       <PageViewBeacon />
       <SiteHeader />
-      <main className="flex-1 pt-2 sm:pt-3">{children}</main>
+      <main className="flex-1">{children}</main>
       <SiteFooter />
     </div>
   );

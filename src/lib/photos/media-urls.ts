@@ -8,10 +8,19 @@ export const DIRECT_IMAGE_URL_REQUIREMENT =
 export const PHOTO_GALLERY_LINK_EXPLAINER =
   "Album links (e.g. photos.app.goo.gl) stay as the Open photo link. Upload a cover photo so the gallery tile shows an image instead of the placeholder.";
 
+/** Strip paste artifacts such as a trailing "(optional)" without changing stored rows. */
+export function sanitizePublicUrl(value: string): string {
+  return value
+    .trim()
+    .replace(/%20\(optional\)$/i, "")
+    .replace(/\s*\(optional\)\s*$/i, "")
+    .trim();
+}
+
 export function coercePhotoUrls(value: Json): string[] {
   if (!Array.isArray(value)) return [];
   return value
-    .map((entry) => (typeof entry === "string" ? entry.trim() : ""))
+    .map((entry) => (typeof entry === "string" ? sanitizePublicUrl(entry) : ""))
     .filter((entry) => entry.length > 0);
 }
 
@@ -32,7 +41,7 @@ export function isDirectImageUrl(value: string): boolean {
 
 /** Prefer the post link, then a gallery/share URL, then the first media URL. */
 export function photoPostOpenLink(linkUrl: string | null | undefined, mediaUrls: string[]): string | null {
-  const postLink = linkUrl?.trim();
+  const postLink = linkUrl ? sanitizePublicUrl(linkUrl) : "";
   if (postLink) return postLink;
   const shareLink = mediaUrls.find((url) => !isDirectImageUrl(url));
   if (shareLink) return shareLink;

@@ -1,17 +1,19 @@
 import { formatEventDateParts } from "@/lib/events/format-event-date";
+import { publicEventLocation, publicEventRsvpLink } from "@/lib/events/public-events";
 import type { TableRow } from "@/types/database";
 
 type Event = TableRow<"events">;
 
 export function EventCard({ event, featured = false }: { event: Event; featured?: boolean }) {
-  const rsvpUrl = event.rsvp_link?.trim();
+  const rsvpUrl = publicEventRsvpLink(event.rsvp_link);
   const description = event.description?.trim();
   const flyerUrl = event.flyer_image_url?.trim();
   const parts = formatEventDateParts(event.event_date);
+  const location = publicEventLocation(event.location);
 
   return (
-    <article className="group grid overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-night-card/90 to-night-elevated/50 transition-all hover:border-accent/40 lg:grid-cols-2 lg:gap-0">
-      <div className="relative aspect-video overflow-hidden bg-gradient-to-br from-zinc-700/35 via-night-elevated/80 to-zinc-900/40 lg:aspect-auto lg:min-h-[300px]">
+    <article className="group grid overflow-hidden rounded-lg border border-white/10 bg-night-card transition hover:border-white/20 lg:grid-cols-2 lg:gap-0">
+      <div className="relative aspect-video overflow-hidden bg-night-elevated lg:aspect-auto lg:min-h-[300px]">
         {flyerUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -23,11 +25,11 @@ export function EventCard({ event, featured = false }: { event: Event; featured?
         ) : (
           <div className="flex h-full min-h-[220px] items-center justify-center p-8 sm:p-12">
             <div className="space-y-6 text-center">
-              <div className="text-balance text-4xl font-black leading-tight tracking-tight text-white drop-shadow-lg sm:text-5xl lg:text-6xl">
+              <div className="text-balance text-4xl font-black leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
                 {event.title}
               </div>
               {featured ? (
-                <div className="inline-block rounded-full bg-zinc-100 px-4 py-2 text-sm font-bold text-zinc-900 motion-safe:animate-pulse">
+                <div className="inline-block rounded-lg bg-zinc-100 px-4 py-2 text-sm font-bold text-zinc-900">
                   Featured event
                 </div>
               ) : null}
@@ -36,7 +38,7 @@ export function EventCard({ event, featured = false }: { event: Event; featured?
         )}
 
         {flyerUrl && featured ? (
-          <div className="absolute left-4 top-4 rounded-full bg-zinc-100 px-3 py-1.5 text-xs font-bold text-zinc-900">
+          <div className="absolute left-4 top-4 rounded-lg bg-zinc-100 px-3 py-1.5 text-xs font-bold text-zinc-900">
             Featured
           </div>
         ) : null}
@@ -52,7 +54,7 @@ export function EventCard({ event, featured = false }: { event: Event; featured?
             {parts ? (
               <div className="flex items-start gap-3">
                 <svg
-                  className="mt-1 h-5 w-5 shrink-0 text-accent"
+                  className="mt-1 h-5 w-5 shrink-0 text-zinc-400"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -63,22 +65,22 @@ export function EventCard({ event, featured = false }: { event: Event; featured?
                   <polyline points="12 6 12 12 16 14" />
                 </svg>
                 <div>
-                  <div className="mb-1 text-sm text-zinc-500">Date &amp; time</div>
+                  <div className="mb-1 text-sm text-zinc-400">Date &amp; time</div>
                   <time className="text-lg font-semibold text-white" dateTime={event.event_date}>
                     {parts.dateLine}
                   </time>
-                  <div className="text-zinc-400">{parts.timeLine}</div>
+                  <div className="text-zinc-300">{parts.timeLine}</div>
                 </div>
               </div>
             ) : (
-              <time className="text-sm text-zinc-400" dateTime={event.event_date}>
+              <time className="text-sm text-zinc-300" dateTime={event.event_date}>
                 {event.event_date}
               </time>
             )}
 
             <div className="flex items-start gap-3">
               <svg
-                className="mt-1 h-5 w-5 shrink-0 text-accent-secondary"
+                className="mt-1 h-5 w-5 shrink-0 text-zinc-400"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -89,15 +91,15 @@ export function EventCard({ event, featured = false }: { event: Event; featured?
                 <circle cx="12" cy="10" r="3" />
               </svg>
               <div>
-                <div className="mb-1 text-sm text-zinc-500">Venue</div>
-                <div className="text-lg font-semibold text-white">{event.location}</div>
+                <div className="mb-1 text-sm text-zinc-400">Venue</div>
+                <div className="text-lg font-semibold text-white">{location}</div>
               </div>
             </div>
           </div>
 
           {description ? (
             <div className="border-t border-white/10 pt-6">
-              <p className="leading-relaxed text-zinc-400">{description}</p>
+              <p className="leading-relaxed text-zinc-300">{description}</p>
             </div>
           ) : null}
         </div>
@@ -108,23 +110,13 @@ export function EventCard({ event, featured = false }: { event: Event; featured?
               href={rsvpUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-zinc-600 to-zinc-800 px-6 py-4 text-sm font-semibold text-white shadow-lg shadow-black/20 transition hover:from-zinc-500 hover:to-zinc-700 hover:shadow-xl"
+              className="ui-btn-primary flex-1 gap-2 px-6 py-3"
             >
               <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                 <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z" />
                 <path d="M13 5v2M13 17v2M13 11v2" />
               </svg>
               Get tickets / RSVP
-              <svg
-                className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-0.5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-                aria-hidden
-              >
-                <path d="M5 12h14M12 5l7 7-7 7" />
-              </svg>
             </a>
           </div>
         ) : null}

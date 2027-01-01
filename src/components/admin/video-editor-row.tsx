@@ -1,6 +1,7 @@
 "use client";
 
 import { updateVideo } from "@/app/actions/admin-dashboard";
+import { ArtworkUploadField } from "@/components/admin/artwork-upload-field";
 import { DeleteVideoButton } from "@/components/admin/delete-video-button";
 import type { TableRow } from "@/types/database";
 import { useState, useTransition } from "react";
@@ -50,6 +51,15 @@ export function VideoEditorRow({ video }: { video: Video }) {
           onChange={(event) => setThumbnailUrl(event.target.value)}
           className="ui-input w-full min-w-[13rem] px-2 py-1.5 text-sm"
         />
+        <div className="mt-2">
+          <ArtworkUploadField
+            name={`thumbnail_url_${video.id}`}
+            value={thumbnailUrl}
+            onChange={setThumbnailUrl}
+            disabled={isPending}
+            label="Upload thumbnail"
+          />
+        </div>
       </td>
       <td className="py-3 pr-3 align-top">
         <input

@@ -1,6 +1,7 @@
 "use client";
 
 import { updateEmbeddedMix } from "@/app/actions/admin-dashboard";
+import { ArtworkUploadField } from "@/components/admin/artwork-upload-field";
 import { DeleteEmbeddedMixButton } from "@/components/admin/delete-embedded-mix-button";
 import { mixEmbedPlatformLabel } from "@/lib/mixes/embed";
 import type { TableRow } from "@/types/database";
@@ -13,6 +14,7 @@ export function EmbeddedMixEditorRow({ mix }: { mix: EmbeddedMix }) {
   const [title, setTitle] = useState(mix.title);
   const [djName, setDjName] = useState(mix.dj_name ?? "");
   const [mixUrl, setMixUrl] = useState(mix.mix_url);
+  const [artworkUrl, setArtworkUrl] = useState(mix.artwork_url ?? "");
   const [published, setPublished] = useState(mix.published);
   const [message, setMessage] = useState<string | null>(null);
   const [isError, setIsError] = useState(false);
@@ -58,6 +60,15 @@ export function EmbeddedMixEditorRow({ mix }: { mix: EmbeddedMix }) {
         </div>
       </td>
       <td className="py-3 pr-3 align-top">
+        <ArtworkUploadField
+          name={`artwork_url_${mix.id}`}
+          value={artworkUrl}
+          onChange={setArtworkUrl}
+          disabled={isPending}
+          label="Artwork"
+        />
+      </td>
+      <td className="py-3 pr-3 align-top">
         <label className="inline-flex items-center gap-2 text-sm text-zinc-300">
           <input
             type="checkbox"
@@ -80,6 +91,7 @@ export function EmbeddedMixEditorRow({ mix }: { mix: EmbeddedMix }) {
               payload.set("title", title);
               payload.set("dj_name", djName);
               payload.set("mix_url", mixUrl);
+              payload.set("artwork_url", artworkUrl);
               if (published) {
                 payload.set("published", "true");
               }

@@ -99,17 +99,18 @@ export function EmbeddedMixesManager({ mixes }: { mixes: TableRow<"embedded_mixe
     <SectionCard
       id="homepage-mixes"
       title="Homepage mix embeds"
-      description="Paste Mixcloud, SoundCloud, or YouTube links. Published rows play on the homepage. Newest embeds appear first."
+      description="Paste Mixcloud, SoundCloud, or YouTube links. Published rows play on the homepage. Platform artwork is used automatically; upload custom artwork when a thumbnail is missing. Newest embeds appear first."
     >
       <div className="space-y-5">
         <AddEmbeddedMixForm />
         <TableShell empty={mixes.length === 0}>
-          <table className="min-w-[860px] w-full text-left text-sm">
+          <table className="min-w-[1100px] w-full text-left text-sm">
             <thead>
               <tr className="border-b border-white/10 text-xs uppercase tracking-wide text-zinc-400">
                 <th className="pb-3 pr-3 font-medium">Title</th>
                 <th className="pb-3 pr-3 font-medium">DJ</th>
                 <th className="pb-3 pr-3 font-medium">Mix URL</th>
+                <th className="pb-3 pr-3 font-medium">Artwork</th>
                 <th className="pb-3 pr-3 font-medium">Published</th>
                 <th className="pb-3 font-medium text-right">Actions</th>
               </tr>
@@ -184,7 +185,7 @@ export function VideosManager({ videos }: { videos: TableRow<"videos">[] }) {
     >
       <div className="space-y-5">
         <TableShell empty={videos.length === 0}>
-          <table className="min-w-[960px] w-full text-left text-sm">
+          <table className="min-w-[1100px] w-full text-left text-sm">
             <thead>
               <tr className="border-b border-white/10 text-xs uppercase tracking-wide text-zinc-400">
                 <th className="pb-3 pr-3 font-medium">Title</th>
@@ -212,7 +213,7 @@ export function PhotosAddPanel() {
     <SectionCard
       id="add-photo"
       title="Add photo post"
-      description="Paste a gallery link, upload a showcase photo, then save the post."
+      description="Set the event date, paste a gallery link, upload a showcase photo, then save the post."
     >
       <AddPhotoForm />
     </SectionCard>
@@ -224,7 +225,7 @@ export function PhotosManager({ photos }: { photos: TableRow<"photos">[] }) {
     <SectionCard
       id="photos"
       title="Photo posts"
-      description="For an existing post, use Upload showcase photo on that card, then click Save."
+      description="Change the date on a post to move it in the gallery, then click Save. Newest dates appear first."
     >
       {photos.length === 0 ? (
         <p className="text-sm text-zinc-400">Nothing here yet.</p>

@@ -1,19 +1,20 @@
-import Image from "next/image";
 import Link from "next/link";
 import { EmailSignupForm } from "@/components/email-signup-form";
+import { FeaturedMixCard } from "@/components/home/featured-mix-card";
+import { FeaturedVideoCard } from "@/components/home/featured-video-card";
+import { HeroFeaturedEvent } from "@/components/home/hero-featured-event";
 import { formatEventDate } from "@/lib/events/format-event-date";
 import { TLX_SOCIAL_LINKS } from "@/lib/social-links";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { LazyMixEmbed } from "@/components/mixes/lazy-mix-embed";
-import { LazyVideoIframe, YOUTUBE_EMBED_ALLOW } from "@/components/videos/lazy-video-iframe";
-import { getMixEmbed, mixEmbedPlatformLabel } from "@/lib/mixes/embed";
+import { resolveMixArtworkMap } from "@/lib/mixes/artwork";
+import { loadPublishedEmbeddedMixes } from "@/lib/mixes/load-public-mixes";
+import { publicMixUrl } from "@/lib/mixes/public-mix";
 import {
-  detectVideoPlatform,
-  getYouTubeEmbedUrl,
-  getYouTubePosterUrl,
-  getYouTubeVideoId,
-  watchButtonLabel,
-} from "@/lib/videos/platform";
+  publicEventLocation,
+  publicEventRsvpLink,
+  uniquePublicEvents,
+} from "@/lib/events/public-events";
+import { HOME_PLATFORM_STATS } from "@/lib/home/platform-stats";
 
 /** Refresh homepage periodically so published mix embeds stay in sync after admin changes. */
 export const revalidate = 60;
@@ -30,8 +31,10 @@ export default async function HomePage() {
         dj_name: string | null;
         mix_url: string;
         platform: string | null;
+        artwork_url: string | null;
       }[]
     | null = null;
+  let mixArtworkById: Record<string, string | null> = {};
   let featuredVideos:
     | {
         id: string;
@@ -57,13 +60,8 @@ export default async function HomePage() {
     const supabase = await createSupabaseServerClient();
     const nowIso = new Date().toISOString();
 
-    const [{ data: mixes }, { data: videos }, { data: events }] = await Promise.all([
-      supabase
-        .from("embedded_mixes")
-        .select("id, title, dj_name, mix_url, platform")
-        .eq("published", true)
-        .order("created_at", { ascending: false })
-        .limit(6),
+    const [mixes, { data: videos }, { data: events }] = await Promise.all([
+      loadPublishedEmbeddedMixes(supabase, 6),
       supabase
         .from("videos")
         .select("id, title, video_url, thumbnail_url, category")
@@ -72,72 +70,49 @@ export default async function HomePage() {
         .limit(6),
       supabase
         .from("events")
-        .select("id, title, event_date, location, description, rsvp_link, flyer_image_url")
+        .select(
+          "id, title, event_date, location, description, rsvp_link, flyer_image_url, sort_order, created_at",
+        )
         .gte("event_date", nowIso)
         .order("sort_order", { ascending: true })
         .order("event_date", { ascending: true })
-        .limit(1),
+        .limit(20),
     ]);
 
-    featuredMixes = mixes ?? [];
+    featuredMixes = mixes;
     featuredVideos = videos ?? [];
-    upcomingEvent = events?.[0] ?? null;
+    upcomingEvent = uniquePublicEvents(events ?? [])[0] ?? null;
+    mixArtworkById = await resolveMixArtworkMap(
+      mixes.map((mix) => ({
+        id: mix.id,
+        mix_url: publicMixUrl(mix.mix_url, mix.title),
+        artwork_url: mix.artwork_url,
+      })),
+    );
   }
 
+  const upcomingEventRsvp = upcomingEvent ? publicEventRsvpLink(upcomingEvent.rsvp_link) : null;
+
   return (
-    <div className="relative overflow-hidden">
-      <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_45%_at_50%_-20%,rgba(255,255,255,0.06),transparent)]"
-        aria-hidden
-      />
+    <div>
+      <div className="pt-6 sm:pt-8 lg:pt-10">
+        <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
+          <div className="grid items-stretch gap-8 lg:grid-cols-2 lg:gap-10">
+            <div className="space-y-6">
+              <p className="page-kicker mb-0">Atlanta&apos;s premier DJ showcase</p>
 
-      {/* Hero — layout from Figma Make “Website for Listening Room”; routes + data stay Next/Supabase */}
-      <div className="relative overflow-hidden pt-12 sm:pt-16 lg:pt-20">
-        <div
-          className="pointer-events-none absolute inset-0 bg-gradient-to-br from-accent/10 via-transparent to-accent-secondary/10"
-          aria-hidden
-        />
-        <div
-          className="pointer-events-none absolute left-1/4 top-20 h-96 w-96 rounded-full bg-accent/20 blur-3xl"
-          aria-hidden
-        />
-        <div
-          className="pointer-events-none absolute bottom-0 right-1/4 h-96 w-96 rounded-full bg-accent-secondary/20 blur-3xl"
-          aria-hidden
-        />
-
-        <section className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-32">
-          <div className="grid items-center gap-12 lg:grid-cols-2">
-            <div className="space-y-8">
-              <div className="inline-flex items-center gap-2 rounded-full border border-accent/20 bg-gradient-to-r from-accent/10 to-accent-secondary/10 px-4 py-2">
-                <span
-                  className="h-2 w-2 shrink-0 rounded-full bg-accent motion-safe:animate-pulse"
-                  aria-hidden
-                />
-                <span className="text-sm font-medium text-zinc-300">
-                  Atlanta&apos;s premier DJ showcase
-                </span>
-              </div>
-
-              <h1 className="text-5xl font-bold leading-tight tracking-tight sm:text-6xl lg:text-7xl">
-                <span className="block bg-gradient-to-r from-white via-white to-zinc-400 bg-clip-text text-transparent">
-                  The Listening
-                </span>
-                <span className="mt-1 block bg-gradient-to-r from-accent to-accent-secondary bg-clip-text text-transparent">
-                  Xperience
-                </span>
+              <h1 className="text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
+                <span className="block">The Listening</span>
+                <span className="mt-1 block text-zinc-300">Xperience</span>
               </h1>
 
-              <p className="max-w-lg text-pretty text-lg text-zinc-400 sm:text-xl">
+              <p className="max-w-lg text-pretty text-base leading-relaxed text-zinc-300 sm:text-lg">
                 Where Atlanta&apos;s finest DJs showcase their craft. Curated by Big X — experience
                 electrifying sets and discover your next favorite artist.
               </p>
 
-              <div className="flex flex-wrap gap-4">
-                <Link
-                  href="/videos"
-                  className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-zinc-600 to-zinc-800 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-black/20 transition hover:from-zinc-500 hover:to-zinc-700 hover:shadow-xl"
-                >
+              <div className="flex flex-wrap gap-3">
+                <Link href="/videos" className="ui-btn-primary gap-2 px-5 py-3">
                   <svg
                     className="h-5 w-5 shrink-0"
                     viewBox="0 0 24 24"
@@ -148,10 +123,7 @@ export default async function HomePage() {
                   </svg>
                   Watch sets
                 </Link>
-                <Link
-                  href="/events"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/10"
-                >
+                <Link href="/events" className="ui-btn-ghost gap-2 px-5 py-3">
                   <svg
                     className="h-5 w-5 shrink-0"
                     viewBox="0 0 24 24"
@@ -167,231 +139,130 @@ export default async function HomePage() {
                 </Link>
               </div>
 
-              <div className="grid grid-cols-3 gap-6 border-t border-white/10 pt-8">
-                <div>
-                  <div className="bg-gradient-to-r from-accent to-accent-secondary bg-clip-text text-3xl font-bold text-transparent">
-                    100+
+              <dl className="grid grid-cols-3 gap-3 border-t border-white/10 pt-6">
+                {HOME_PLATFORM_STATS.map((stat) => (
+                  <div key={stat.label} className="panel-subtle px-3 py-3 sm:px-4">
+                    <dt className="text-xs font-medium uppercase tracking-wider text-zinc-400">
+                      {stat.label}
+                    </dt>
+                    <dd className="mt-1 text-2xl font-bold tabular-nums text-white sm:text-3xl">
+                      {stat.value}
+                    </dd>
                   </div>
-                  <div className="mt-1 text-sm text-zinc-500">Verified DJs</div>
-                </div>
-                <div>
-                  <div className="bg-gradient-to-r from-accent to-accent-secondary bg-clip-text text-3xl font-bold text-transparent">
-                    1M+
-                  </div>
-                  <div className="mt-1 text-sm text-zinc-500">Views</div>
-                </div>
-                <div>
-                  <div className="bg-gradient-to-r from-accent to-accent-secondary bg-clip-text text-3xl font-bold text-transparent">
-                    Weekly
-                  </div>
-                  <div className="mt-1 text-sm text-zinc-500">Events</div>
-                </div>
-              </div>
+                ))}
+              </dl>
 
-              <div className="pt-2">
+              <div>
                 <Link
                   href="/submit-mix"
-                  className="text-sm font-semibold text-zinc-300 underline-offset-4 transition hover:text-white hover:underline"
+                  className="text-sm font-semibold text-zinc-200 underline-offset-4 transition hover:text-white hover:underline"
                 >
                   Submit a mix for review →
                 </Link>
               </div>
             </div>
 
-            <div className="relative flex items-center justify-center lg:h-[600px]">
-              <div
-                className="pointer-events-none absolute inset-0 rounded-3xl bg-gradient-to-br from-accent/20 to-accent-secondary/20 blur-3xl"
-                aria-hidden
+            <div className="flex h-full min-h-0 items-stretch">
+              <HeroFeaturedEvent
+                event={upcomingEvent}
+                fallbackMix={featuredMixes?.[0] ?? null}
               />
-              <div className="relative aspect-square w-full max-w-md">
-                <div className="absolute inset-0 rounded-3xl border border-white/10 bg-gradient-to-br from-night-card via-night-elevated to-black" />
-                <div className="absolute inset-0 flex items-center justify-center p-6 sm:p-8">
-                  <Image
-                    src="/logo.png"
-                    alt="The Listening Xperience"
-                    width={851}
-                    height={315}
-                    className="h-auto w-full object-contain drop-shadow-lg"
-                    priority
-                  />
-                </div>
-                <div className="absolute -bottom-6 -right-6 flex h-32 w-32 items-center justify-center rounded-2xl border border-white/10 bg-accent-secondary/90 backdrop-blur-xl">
-                  <div className="text-center">
-                    <div className="text-2xl font-bold text-white">LIVE</div>
-                    <div className="text-xs text-white/70">Now playing</div>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         </section>
       </div>
 
       <section
-        className="border-t border-white/10 bg-night-elevated/70 py-14 sm:py-16"
+        className="border-t border-white/10 bg-night-elevated py-14 sm:py-16"
         aria-labelledby="featured-mixes-heading"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <h2
-            id="featured-mixes-heading"
-            className="text-center text-2xl font-bold tracking-tight text-white sm:text-3xl"
-          >
-            Featured DJ mixes
-          </h2>
-          <p className="mx-auto mt-2 max-w-lg text-center text-sm text-zinc-300">
-            Handpicked sets from Mixcloud, SoundCloud, and more.
-          </p>
+          <div className="flex flex-col items-center gap-3 text-center sm:flex-row sm:items-end sm:justify-between sm:text-left">
+            <div>
+              <h2 id="featured-mixes-heading" className="section-title sm:text-left">
+                Featured DJ mixes
+              </h2>
+              <p className="section-lead sm:mx-0 sm:text-left">
+                Handpicked sets from Mixcloud, SoundCloud, and more.
+              </p>
+            </div>
+            <Link
+              href="/mixes"
+              className="text-sm font-semibold text-zinc-200 underline-offset-4 transition hover:text-white hover:underline"
+            >
+              View all mixes
+            </Link>
+          </div>
 
           {!hasSupabaseConfig ? (
-            <p className="mt-8 text-center text-sm text-zinc-500">
+            <p className="mt-8 text-center text-sm text-zinc-400">
               Add Supabase environment variables to load featured mixes.
             </p>
           ) : featuredMixes && featuredMixes.length > 0 ? (
             <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {featuredMixes.map((mix) => {
-                const embed = getMixEmbed(mix.mix_url);
-                const platformLabel = mix.platform?.trim()
-                  ? mixEmbedPlatformLabel(mix.platform)
-                  : embed.label;
-                return (
-                  <li key={mix.id}>
-                    <article className="panel-subtle flex h-full flex-col p-5">
-                      {embed.embedSrc ? (
-                        <div className="mb-4 overflow-hidden rounded-lg border border-white/10 bg-black/30">
-                          <LazyMixEmbed
-                            embedSrc={embed.embedSrc}
-                            title={mix.title}
-                            allow={embed.allow}
-                            height={embed.height}
-                            platformLabel={platformLabel}
-                          />
-                        </div>
-                      ) : null}
-                      <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
-                        {platformLabel}
-                      </p>
-                      <h3 className="mt-2 text-lg font-semibold leading-snug text-white">
-                        {mix.title}
-                      </h3>
-                      {mix.dj_name?.trim() ? (
-                        <p className="mt-1 text-sm text-zinc-300">{mix.dj_name}</p>
-                      ) : null}
-                      <div className="mt-5 mt-auto pt-2">
-                        <a
-                          href={mix.mix_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="ui-btn-primary inline-flex items-center justify-center"
-                        >
-                          Open mix
-                        </a>
-                      </div>
-                    </article>
-                  </li>
-                );
-              })}
+              {featuredMixes.map((mix) => (
+                <li key={mix.id}>
+                  <FeaturedMixCard mix={mix} artworkUrl={mixArtworkById[mix.id] ?? null} />
+                </li>
+              ))}
             </ul>
           ) : (
-            <p className="mt-8 text-center text-sm text-zinc-500">No featured mixes yet.</p>
+            <p className="mt-8 text-center text-sm text-zinc-400">No featured mixes yet.</p>
           )}
         </div>
       </section>
 
       <section
-        className="border-t border-white/10 bg-night/80 py-14 sm:py-16"
+        className="border-t border-white/10 bg-night py-14 sm:py-16"
         aria-labelledby="featured-videos-heading"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <h2
-            id="featured-videos-heading"
-            className="text-center text-2xl font-bold tracking-tight text-white sm:text-3xl"
-          >
-            Featured videos
-          </h2>
-          <p className="mx-auto mt-2 max-w-lg text-center text-sm text-zinc-300">
-            Published clips and sets from the room.
-          </p>
+          <div className="flex flex-col items-center gap-3 text-center sm:flex-row sm:items-end sm:justify-between sm:text-left">
+            <div>
+              <h2 id="featured-videos-heading" className="section-title sm:text-left">
+                Featured videos
+              </h2>
+              <p className="section-lead sm:mx-0 sm:text-left">
+                Published clips and sets from the room.
+              </p>
+            </div>
+            <Link
+              href="/videos"
+              className="text-sm font-semibold text-zinc-200 underline-offset-4 transition hover:text-white hover:underline"
+            >
+              View all videos
+            </Link>
+          </div>
 
           {!hasSupabaseConfig ? (
-            <p className="mt-8 text-center text-sm text-zinc-500">
+            <p className="mt-8 text-center text-sm text-zinc-400">
               Add Supabase environment variables to load featured videos.
             </p>
           ) : featuredVideos && featuredVideos.length > 0 ? (
             <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {featuredVideos.map((video) => {
-                const platform = detectVideoPlatform(video.video_url);
-                const youtubeEmbedUrl =
-                  platform === "youtube" ? getYouTubeEmbedUrl(video.video_url) : null;
-                const ytId =
-                  platform === "youtube" ? getYouTubeVideoId(video.video_url) : null;
-                const youtubePoster =
-                  ytId && !video.thumbnail_url?.trim() ? getYouTubePosterUrl(ytId) : null;
-                return (
-                  <li key={video.id}>
-                    <article className="panel-subtle flex h-full flex-col p-5">
-                      {platform === "youtube" && youtubeEmbedUrl ? (
-                        <div className="mb-4 overflow-hidden rounded-lg border border-white/10 bg-black/30">
-                          <LazyVideoIframe
-                            embedSrc={youtubeEmbedUrl}
-                            title={video.title}
-                            posterUrl={video.thumbnail_url?.trim() || youtubePoster}
-                            allow={YOUTUBE_EMBED_ALLOW}
-                          />
-                        </div>
-                      ) : video.thumbnail_url?.trim() ? (
-                        <div className="mb-4 overflow-hidden rounded-lg border border-white/10 bg-black/30">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={video.thumbnail_url.trim()}
-                            alt={video.title}
-                            className="aspect-video w-full object-cover"
-                            loading="lazy"
-                            decoding="async"
-                          />
-                        </div>
-                      ) : null}
-                      <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
-                        {video.category?.trim() ? video.category : "Video"}
-                      </p>
-                      <h3 className="mt-2 text-lg font-semibold leading-snug text-white">
-                        {video.title}
-                      </h3>
-                      <p className="mt-1 text-sm text-zinc-400 capitalize">{platform}</p>
-                      <div className="mt-5 mt-auto pt-2">
-                        <a
-                          href={video.video_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="ui-btn-primary inline-flex items-center justify-center"
-                        >
-                          {watchButtonLabel(platform)}
-                        </a>
-                      </div>
-                    </article>
-                  </li>
-                );
-              })}
+              {featuredVideos.map((video) => (
+                <li key={video.id}>
+                  <FeaturedVideoCard video={video} />
+                </li>
+              ))}
             </ul>
           ) : (
-            <p className="mt-8 text-center text-sm text-zinc-500">No published videos yet.</p>
+            <p className="mt-8 text-center text-sm text-zinc-400">No published videos yet.</p>
           )}
         </div>
       </section>
 
       <section
-        className="border-t border-white/10 bg-night-elevated/70 py-14 sm:py-16"
+        className="border-t border-white/10 bg-night-elevated py-14 sm:py-16"
         aria-labelledby="upcoming-event-heading"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <h2
-            id="upcoming-event-heading"
-            className="text-center text-2xl font-bold tracking-tight text-white sm:text-3xl"
-          >
+          <h2 id="upcoming-event-heading" className="section-title text-center">
             Upcoming event
           </h2>
 
           {!hasSupabaseConfig ? (
-            <p className="mt-8 text-center text-sm text-zinc-500">
+            <p className="mt-8 text-center text-sm text-zinc-400">
               Add Supabase environment variables to load upcoming events.
             </p>
           ) : upcomingEvent ? (
@@ -411,16 +282,18 @@ export default async function HomePage() {
                 {formatEventDate(upcomingEvent.event_date)}
               </time>
               <h3 className="mt-2 text-2xl font-semibold text-white">{upcomingEvent.title}</h3>
-              <p className="mt-2 text-sm font-medium text-zinc-200">{upcomingEvent.location}</p>
+              <p className="mt-2 text-sm font-medium text-zinc-200">
+                {publicEventLocation(upcomingEvent.location)}
+              </p>
               {upcomingEvent.description?.trim() ? (
                 <p className="mt-4 text-sm leading-relaxed text-zinc-300">
                   {upcomingEvent.description}
                 </p>
               ) : null}
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                {upcomingEvent.rsvp_link?.trim() ? (
+                {upcomingEventRsvp ? (
                   <a
-                    href={upcomingEvent.rsvp_link.trim()}
+                    href={upcomingEventRsvp}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="ui-btn-primary inline-flex items-center justify-center px-5 py-2.5"
@@ -437,18 +310,18 @@ export default async function HomePage() {
               </div>
             </article>
           ) : (
-            <p className="mt-8 text-center text-sm text-zinc-500">No upcoming events yet.</p>
+            <p className="mt-8 text-center text-sm text-zinc-400">No upcoming events yet.</p>
           )}
         </div>
       </section>
 
       <EmailSignupForm />
 
-      <section className="border-t border-white/10 bg-night/80 py-14 sm:py-16">
+      <section className="border-t border-white/10 bg-night py-14 sm:py-16">
         <div className="mx-auto grid max-w-6xl gap-5 px-4 sm:grid-cols-2 sm:px-6">
           <article className="panel-subtle p-6">
             <h2 className="text-2xl font-semibold text-white">Submit your mix</h2>
-            <p className="mt-2 text-sm text-zinc-300">
+            <p className="mt-2 text-sm leading-relaxed text-zinc-300">
               Send your latest set to The Listening Xperience team for review.
             </p>
             <Link
@@ -461,7 +334,7 @@ export default async function HomePage() {
 
           <article className="panel-subtle p-6">
             <h2 className="text-2xl font-semibold text-white">Follow us</h2>
-            <p className="mt-2 text-sm text-zinc-300">
+            <p className="mt-2 text-sm leading-relaxed text-zinc-300">
               Stay tuned for drops, event announcements, and room highlights.
             </p>
             <div className="mt-5 flex flex-wrap gap-2.5">

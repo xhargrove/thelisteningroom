@@ -21,6 +21,7 @@ export interface Database {
           dj_name: string | null;
           mix_url: string;
           platform: string | null;
+          artwork_url: string | null;
           published: boolean;
           created_at: string;
           updated_at: string;
@@ -31,6 +32,7 @@ export interface Database {
           dj_name?: string | null;
           mix_url: string;
           platform?: string | null;
+          artwork_url?: string | null;
           published?: boolean;
           created_at?: string;
           updated_at?: string;
@@ -41,6 +43,7 @@ export interface Database {
           dj_name?: string | null;
           mix_url?: string;
           platform?: string | null;
+          artwork_url?: string | null;
           published?: boolean;
           created_at?: string;
           updated_at?: string;
@@ -172,6 +175,7 @@ export interface Database {
           link_url: string | null;
           media_urls: Json;
           published: boolean;
+          event_date: string | null;
           created_at: string;
         };
         Insert: {
@@ -181,6 +185,7 @@ export interface Database {
           link_url?: string | null;
           media_urls: Json;
           published?: boolean;
+          event_date?: string | null;
           created_at?: string;
         };
         Update: {
@@ -190,6 +195,7 @@ export interface Database {
           link_url?: string | null;
           media_urls?: Json;
           published?: boolean;
+          event_date?: string | null;
           created_at?: string;
         };
         Relationships: [];

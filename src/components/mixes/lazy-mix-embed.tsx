@@ -8,6 +8,8 @@ type LazyMixEmbedProps = {
   allow: string;
   height: number;
   platformLabel: string;
+  posterUrl?: string | null;
+  fallbackLabel?: string | null;
 };
 
 /**
@@ -20,9 +22,13 @@ export function LazyMixEmbed({
   allow,
   height,
   platformLabel,
+  posterUrl,
+  fallbackLabel,
 }: LazyMixEmbedProps) {
   const [active, setActive] = useState(false);
+  const [posterFailed, setPosterFailed] = useState(false);
   const isVideo = height === 0;
+  const showPoster = Boolean(posterUrl) && !posterFailed;
 
   if (active) {
     return (
@@ -41,25 +47,30 @@ export function LazyMixEmbed({
     <button
       type="button"
       onClick={() => setActive(true)}
-      className={`group relative flex w-full cursor-pointer items-center justify-center overflow-hidden bg-black text-left ${
-        isVideo ? "aspect-video" : ""
-      }`}
-      style={isVideo ? undefined : { height }}
-      aria-label={`Play embedded mix: ${title}`}
+      className="group relative flex aspect-video w-full cursor-pointer items-center justify-center overflow-hidden bg-black text-left"
+      aria-label={`Play ${title} on ${platformLabel}`}
     >
-      <div
-        className="absolute inset-0 bg-gradient-to-br from-zinc-800 via-night-elevated to-black"
-        aria-hidden
-      />
-      <span className="relative z-10 flex flex-col items-center gap-2">
-        <span className="flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white shadow-lg backdrop-blur-sm transition group-hover:scale-105 group-hover:border-accent/40 group-hover:bg-black/70">
-          <svg viewBox="0 0 24 24" className="ml-0.5 h-6 w-6" fill="currentColor" aria-hidden>
-            <path d="M8 5v14l11-7z" />
-          </svg>
-        </span>
-        <span className="text-xs font-medium uppercase tracking-wider text-zinc-300">
-          Play on {platformLabel}
-        </span>
+      {showPoster ? (
+        // eslint-disable-next-line @next/next/no-img-element -- platform or uploaded artwork
+        <img
+          src={posterUrl ?? ""}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover"
+          loading="lazy"
+          decoding="async"
+          onError={() => setPosterFailed(true)}
+        />
+      ) : (
+        <div className="absolute inset-0 flex items-end bg-night-elevated p-4" aria-hidden>
+          <span className="text-lg font-semibold text-white">
+            {fallbackLabel?.trim() || title}
+          </span>
+        </div>
+      )}
+      <span className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-black/70 text-white transition group-hover:border-white/40">
+        <svg viewBox="0 0 24 24" className="ml-0.5 h-6 w-6" fill="currentColor" aria-hidden>
+          <path d="M8 5v14l11-7z" />
+        </svg>
       </span>
     </button>
   );

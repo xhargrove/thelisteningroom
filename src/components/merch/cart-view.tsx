@@ -163,7 +163,7 @@ export function CartView({ shippingCents }: { shippingCents: number }) {
         <button type="button" onClick={checkout} disabled={pending} className="ui-btn-primary w-full">
           {pending ? "Redirecting to checkout…" : "Checkout"}
         </button>
-        <p className="text-center text-xs text-zinc-500">
+        <p className="text-center text-xs text-zinc-400">
           Secure payment by Stripe. Final prices and stock are confirmed at checkout.
         </p>
       </aside>

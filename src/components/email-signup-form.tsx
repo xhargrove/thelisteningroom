@@ -11,8 +11,7 @@ const initialState: EmailSignupState = {
   fieldErrors: {},
 };
 
-const inputClass =
-  "mt-2 w-full rounded-lg border border-accent-dim/30 bg-night-card px-4 py-3 text-white placeholder:text-zinc-600 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent disabled:opacity-50";
+const inputClass = "ui-input mt-2 w-full px-4 py-3 disabled:opacity-50";
 
 type EmailSignupFormProps = {
   /** Attribution tag (QR placement). Defaults to "web" on the server when omitted. */
@@ -39,7 +38,7 @@ export function EmailSignupForm({ source, variant = "section" }: EmailSignupForm
 
       {state.success ? (
         <p
-          className="rounded-lg border border-accent/40 bg-accent/10 px-4 py-3 text-center text-sm font-medium text-accent"
+          className="rounded-lg border border-white/15 bg-white/[0.04] px-4 py-3 text-center text-sm font-medium text-zinc-100"
           role="status"
           aria-live="polite"
         >
@@ -118,7 +117,7 @@ export function EmailSignupForm({ source, variant = "section" }: EmailSignupForm
           defaultValue=""
           aria-invalid={Boolean(state.fieldErrors.role)}
           aria-describedby={state.fieldErrors.role ? "signup-role-error" : undefined}
-          className="mt-2 w-full rounded-lg border border-accent-dim/30 bg-night-card px-4 py-3 text-white focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent disabled:opacity-50"
+          className="ui-input mt-2 w-full px-4 py-3 disabled:opacity-50"
         >
           <option value="" disabled>
             Select one
@@ -138,7 +137,7 @@ export function EmailSignupForm({ source, variant = "section" }: EmailSignupForm
 
       <div>
         <label htmlFor="signup-city" className="block text-sm font-medium text-zinc-300">
-          City or ZIP <span className="font-normal text-zinc-500">(optional)</span>
+          City or ZIP <span className="font-normal text-zinc-400">(optional)</span>
         </label>
         <input
           id="signup-city"
@@ -160,7 +159,7 @@ export function EmailSignupForm({ source, variant = "section" }: EmailSignupForm
 
       <div>
         <label htmlFor="signup-phone" className="block text-sm font-medium text-zinc-300">
-          Phone <span className="font-normal text-zinc-500">(optional)</span>
+          Phone <span className="font-normal text-zinc-400">(optional)</span>
         </label>
         <input
           id="signup-phone"
@@ -199,7 +198,7 @@ export function EmailSignupForm({ source, variant = "section" }: EmailSignupForm
       <fieldset>
         <legend className="block text-sm font-medium text-zinc-300">
           What type of music do you like?{" "}
-          <span className="font-normal text-zinc-500">(optional)</span>
+          <span className="font-normal text-zinc-400">(optional)</span>
         </legend>
         <div className="mt-3 flex flex-wrap gap-2">
           {EMAIL_INTEREST_OPTIONS.map((opt) => (
@@ -211,7 +210,7 @@ export function EmailSignupForm({ source, variant = "section" }: EmailSignupForm
                 disabled={isPending}
                 className="peer sr-only"
               />
-              <span className="inline-block rounded-full border border-white/15 bg-white/[0.03] px-3.5 py-1.5 text-sm text-zinc-300 transition peer-checked:border-accent peer-checked:bg-accent/15 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-accent/60 hover:border-white/30">
+              <span className="inline-block rounded-lg border border-white/15 bg-white/[0.03] px-3.5 py-1.5 text-sm text-zinc-300 transition peer-checked:border-white/40 peer-checked:bg-white/[0.1] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-zinc-400/50 hover:border-white/30">
                 {opt}
               </span>
             </label>
@@ -222,7 +221,7 @@ export function EmailSignupForm({ source, variant = "section" }: EmailSignupForm
       <button
         type="submit"
         disabled={isPending}
-        className="w-full rounded-lg bg-accent px-6 py-3 text-sm font-semibold text-black transition hover:bg-yellow-300 disabled:cursor-not-allowed disabled:opacity-60"
+        className="ui-btn-primary w-full px-6 py-3 disabled:cursor-not-allowed"
       >
         {isPending ? "Signing up…" : "Sign up"}
       </button>
@@ -235,17 +234,14 @@ export function EmailSignupForm({ source, variant = "section" }: EmailSignupForm
 
   return (
     <section
-      className="border-t border-accent-dim/25 bg-night-elevated/80 py-14 sm:py-16"
+      className="border-t border-white/10 bg-night-elevated py-14 sm:py-16"
       aria-labelledby="email-signup-heading"
     >
       <div className="mx-auto max-w-md px-4 sm:px-6">
-        <h2
-          id="email-signup-heading"
-          className="text-center text-2xl font-bold tracking-tight text-white sm:text-3xl"
-        >
+        <h2 id="email-signup-heading" className="section-title text-center">
           Stay in the loop
         </h2>
-        <p className="mt-2 text-center text-sm text-zinc-400">
+        <p className="section-lead">
           Get updates on mixes, events, and nights at The Listening Xperience.
         </p>
         {form}

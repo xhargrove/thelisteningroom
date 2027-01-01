@@ -13,6 +13,8 @@ function serverActionAllowedOrigins(): string[] {
   const origins = new Set<string>([
     "thelisteningroomatl.com",
     "www.thelisteningroomatl.com",
+    "thelisteningxperience.com",
+    "www.thelisteningxperience.com",
     "*.vercel.app",
   ]);
   const site = process.env.NEXT_PUBLIC_SITE_URL?.trim();

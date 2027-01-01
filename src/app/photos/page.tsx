@@ -3,7 +3,9 @@ import type { ReactNode } from "react";
 import { PhotoCard } from "@/components/photos/photo-card";
 import { PhotosEmpty } from "@/components/photos/photos-empty";
 import { PhotosInstagramCta } from "@/components/photos/photos-instagram-cta";
+import { PageHeader } from "@/components/ui/page-header";
 import { coercePhotoUrls } from "@/lib/photos/media-urls";
+import { sortPhotoPostsByDate } from "@/lib/photos/photo-date";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { hasSupabasePublicConfig } from "@/lib/supabase/env";
 
@@ -15,35 +17,13 @@ export const dynamic = "force-dynamic";
 
 function PhotosPageShell({ children }: { children: ReactNode }) {
   return (
-    <div className="relative min-h-[60vh] overflow-hidden pt-12 sm:pt-14 lg:pt-16">
-      <div
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-accent-secondary/5 via-transparent to-transparent"
-        aria-hidden
-      />
-      <div className="relative mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
-        <header className="mb-12 text-center sm:mb-16">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-accent-secondary/20 bg-accent-secondary/10 px-4 py-2">
-            <svg
-              className="h-4 w-4 shrink-0 text-accent-secondary"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.75}
-              aria-hidden
-            >
-              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-              <circle cx="8.5" cy="8.5" r="1.5" />
-              <path d="M21 15l-5-5L5 21" />
-            </svg>
-            <span className="text-sm font-medium text-zinc-200">Photo gallery</span>
-          </div>
-          <h1 className="mb-4 text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
-            Captured moments
-          </h1>
-          <p className="mx-auto max-w-2xl text-lg text-zinc-400">
-            Relive the energy from our events — carousels, flyers, and room highlights.
-          </p>
-        </header>
+    <div className="min-h-[60vh] pt-12 sm:pt-14 lg:pt-16">
+      <div className="page-wrap">
+        <PageHeader
+          kicker="Photo gallery"
+          title="Captured moments"
+          description="Relive the energy from our events — carousels, flyers, and room highlights."
+        />
         {children}
       </div>
     </div>
@@ -64,7 +44,7 @@ export default async function PhotosPage() {
   const supabase = await createSupabaseServerClient();
   const { data: rows, error } = await supabase
     .from("photos")
-    .select("id, title, caption, link_url, media_urls, published, created_at")
+    .select("id, title, caption, link_url, media_urls, published, event_date, created_at")
     .eq("published", true)
     .order("created_at", { ascending: false });
 
@@ -78,7 +58,7 @@ export default async function PhotosPage() {
     );
   }
 
-  const photos = rows ?? [];
+  const photos = sortPhotoPostsByDate(rows ?? []);
   const listable = photos.filter((p) => coercePhotoUrls(p.media_urls).length > 0);
 
   return (
@@ -86,7 +66,7 @@ export default async function PhotosPage() {
       {photos.length === 0 ? (
         <PhotosEmpty />
       ) : listable.length === 0 ? (
-        <div className="rounded-2xl border border-amber-500/25 bg-amber-950/20 px-6 py-8 text-center text-sm text-amber-100">
+        <div className="rounded-lg border border-amber-500/25 bg-amber-950/20 px-6 py-8 text-center text-sm text-amber-100">
           Published posts need at least one media URL. Add direct image links or gallery URLs in admin.
         </div>
       ) : (

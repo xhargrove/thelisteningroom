@@ -2,6 +2,7 @@
 
 import { createPhotoPost } from "@/app/actions/admin-dashboard";
 import { DIRECT_IMAGE_URL_REQUIREMENT, PHOTO_GALLERY_LINK_EXPLAINER } from "@/lib/photos/media-urls";
+import { todayPhotoEventDateInput } from "@/lib/photos/photo-date";
 import { uploadPhotoFiles } from "@/lib/photos/upload-photo-files";
 import { useState, useTransition } from "react";
 
@@ -72,6 +73,20 @@ export function AddPhotoForm() {
             disabled={isPending}
             className="ui-input px-3 py-2 text-sm"
           />
+        </label>
+        <label className="flex flex-col gap-1.5">
+          <span className="text-xs text-zinc-400">Event date</span>
+          <input
+            type="date"
+            name="event_date"
+            required
+            defaultValue={todayPhotoEventDateInput()}
+            disabled={isPending}
+            className="ui-input px-3 py-2 text-sm"
+          />
+          <span className="text-xs leading-snug text-zinc-500">
+            Newest dates appear first in the photo gallery.
+          </span>
         </label>
         <label className="flex flex-col gap-1.5">
           <span className="text-xs text-zinc-400">Post link (optional)</span>

@@ -3,25 +3,13 @@ export function SubmitMixSidebar() {
   return (
     <div className="space-y-8 lg:sticky lg:top-28">
       <div>
-        <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-accent/20 bg-gradient-to-r from-accent/10 to-accent-secondary/10 px-4 py-2">
-          <svg
-            className="h-4 w-4 shrink-0 text-accent"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            aria-hidden
-          >
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
-          </svg>
-          <span className="text-sm font-medium text-zinc-200">Submit your work</span>
-        </div>
+        <p className="page-kicker">Submit your work</p>
 
-        <h1 className="mb-6 text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
+        <h1 className="mb-6 text-4xl font-bold tracking-tight text-white sm:text-5xl">
           Share your mix
         </h1>
 
-        <p className="mb-8 text-lg text-zinc-400">
+        <p className="mb-8 text-lg leading-relaxed text-zinc-300">
           Join Atlanta&apos;s premier DJ showcase and share your set with the room. Curated by Big X —
           submissions go to the team for review.
         </p>
@@ -29,9 +17,9 @@ export function SubmitMixSidebar() {
 
       <div className="space-y-6">
         <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-accent/20 to-accent-secondary/20">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04]">
             <svg
-              className="h-6 w-6 text-accent"
+              className="h-6 w-6 text-zinc-200"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -45,7 +33,7 @@ export function SubmitMixSidebar() {
           </div>
           <div>
             <h2 className="mb-1 text-lg font-semibold text-white">Get reviewed</h2>
-            <p className="text-sm text-zinc-500">
+            <p className="text-sm leading-relaxed text-zinc-300">
               The team reviews every submission. Homepage mixes are curated separately from Mixcloud,
               SoundCloud, and similar links.
             </p>
@@ -53,9 +41,9 @@ export function SubmitMixSidebar() {
         </div>
 
         <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-accent/20 to-accent-secondary/20">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04]">
             <svg
-              className="h-6 w-6 text-accent-secondary"
+              className="h-6 w-6 text-zinc-200"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -67,7 +55,7 @@ export function SubmitMixSidebar() {
           </div>
           <div>
             <h2 className="mb-1 text-lg font-semibold text-white">Easy process</h2>
-            <p className="text-sm text-zinc-500">
+            <p className="text-sm leading-relaxed text-zinc-300">
               Drop a link to your mix (SoundCloud, Mixcloud, YouTube, etc.) plus a few details — we handle
               the rest.
             </p>
@@ -75,9 +63,9 @@ export function SubmitMixSidebar() {
         </div>
 
         <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-accent/20 to-accent-secondary/20">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04]">
             <svg
-              className="h-6 w-6 text-accent"
+              className="h-6 w-6 text-zinc-200"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -90,30 +78,30 @@ export function SubmitMixSidebar() {
           </div>
           <div>
             <h2 className="mb-1 text-lg font-semibold text-white">Team review</h2>
-            <p className="text-sm text-zinc-500">
+            <p className="text-sm leading-relaxed text-zinc-300">
               We read every submission and follow up when your mix is approved for the site.
             </p>
           </div>
         </div>
       </div>
 
-      <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-night-card/90 to-night-elevated/50 p-6">
+      <div className="panel p-6">
         <h2 className="mb-3 font-semibold text-white">Submission guidelines</h2>
-        <ul className="space-y-2 text-sm text-zinc-400">
+        <ul className="space-y-2 text-sm text-zinc-300">
           <li className="flex gap-2">
-            <span className="mt-0.5 shrink-0 text-accent">•</span>
+            <span className="mt-0.5 shrink-0 text-zinc-400">•</span>
             <span>Use a public link (https://) to SoundCloud, Mixcloud, YouTube, or similar.</span>
           </li>
           <li className="flex gap-2">
-            <span className="mt-0.5 shrink-0 text-accent">•</span>
+            <span className="mt-0.5 shrink-0 text-zinc-400">•</span>
             <span>Original content or properly licensed material only.</span>
           </li>
           <li className="flex gap-2">
-            <span className="mt-0.5 shrink-0 text-accent">•</span>
+            <span className="mt-0.5 shrink-0 text-zinc-400">•</span>
             <span>Add optional notes (genre, BPM, track list) to help us review faster.</span>
           </li>
           <li className="flex gap-2">
-            <span className="mt-0.5 shrink-0 text-accent">•</span>
+            <span className="mt-0.5 shrink-0 text-zinc-400">•</span>
             <span>Include a valid email so we can reach you.</span>
           </li>
         </ul>

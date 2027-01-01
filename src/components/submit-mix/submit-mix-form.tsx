@@ -11,8 +11,7 @@ const initialState: MixSubmitState = {
 };
 
 const labelClass = "mb-2 block text-sm font-semibold text-white";
-const fieldClass =
-  "w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3.5 text-white placeholder:text-zinc-600 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-500/25 disabled:cursor-not-allowed disabled:opacity-50";
+const fieldClass = "ui-input w-full px-4 py-3.5 disabled:cursor-not-allowed disabled:opacity-50";
 
 export function SubmitMixForm() {
   const [state, formAction, isPending] = useActionState(submitDjMix, initialState);
@@ -32,9 +31,9 @@ export function SubmitMixForm() {
           role="status"
           aria-live="polite"
         >
-          <div className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-zinc-600 to-zinc-800 shadow-lg shadow-black/30">
+          <div className="inline-flex h-16 w-16 items-center justify-center rounded-lg bg-zinc-100">
             <svg
-              className="h-8 w-8 text-white"
+              className="h-8 w-8 text-zinc-900"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -130,7 +129,7 @@ export function SubmitMixForm() {
 
       <div>
         <label htmlFor="mix_link" className={labelClass}>
-          Link to your mix <span className="font-normal text-zinc-500">(optional but recommended)</span>
+          Link to your mix <span className="font-normal text-zinc-400">(optional but recommended)</span>
         </label>
         <input
           id="mix_link"
@@ -143,7 +142,7 @@ export function SubmitMixForm() {
           className={fieldClass}
           placeholder="https://soundcloud.com/…"
         />
-        <p className="mt-2 text-xs text-zinc-500">SoundCloud, Mixcloud, YouTube, or other https link</p>
+        <p className="mt-2 text-xs text-zinc-400">SoundCloud, Mixcloud, YouTube, or other https link</p>
         {state.fieldErrors.mix_link ? (
           <p id="mix_link-error" className="mt-1 text-sm text-red-300">
             {state.fieldErrors.mix_link}
@@ -153,7 +152,7 @@ export function SubmitMixForm() {
 
       <div>
         <label htmlFor="platform" className={labelClass}>
-          Platform <span className="font-normal text-zinc-500">(optional)</span>
+          Platform <span className="font-normal text-zinc-400">(optional)</span>
         </label>
         <input
           id="platform"
@@ -173,7 +172,7 @@ export function SubmitMixForm() {
       <div className="grid gap-6 sm:grid-cols-2">
         <div>
           <label htmlFor="city" className={labelClass}>
-            City <span className="font-normal text-zinc-500">(optional)</span>
+            City <span className="font-normal text-zinc-400">(optional)</span>
           </label>
           <input
             id="city"
@@ -190,7 +189,7 @@ export function SubmitMixForm() {
         </div>
         <div>
           <label htmlFor="instagram" className={labelClass}>
-            Instagram <span className="font-normal text-zinc-500">(optional)</span>
+            Instagram <span className="font-normal text-zinc-400">(optional)</span>
           </label>
           <input
             id="instagram"
@@ -209,7 +208,7 @@ export function SubmitMixForm() {
 
       <div>
         <label htmlFor="notes" className={labelClass}>
-          Notes <span className="font-normal text-zinc-500">(optional)</span>
+          Notes <span className="font-normal text-zinc-400">(optional)</span>
         </label>
         <textarea
           id="notes"
@@ -227,7 +226,7 @@ export function SubmitMixForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-zinc-600 to-zinc-800 px-6 py-4 text-sm font-semibold text-white shadow-lg shadow-black/20 transition hover:from-zinc-500 hover:to-zinc-700 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
+        className="ui-btn-primary w-full gap-2 px-6 py-3 disabled:cursor-not-allowed"
       >
         <svg
           className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-0.5"
@@ -243,7 +242,7 @@ export function SubmitMixForm() {
         {isPending ? "Submitting…" : "Submit mix"}
       </button>
 
-      <p className="text-center text-xs text-zinc-500">
+      <p className="text-center text-xs text-zinc-400">
         By submitting, you confirm the information is accurate and the mix is yours to share.
       </p>
     </form>

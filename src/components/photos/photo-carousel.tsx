@@ -46,7 +46,7 @@ export function PhotoCarousel({
         <button
           type="button"
           onClick={() => setIndex((prev) => (prev - 1 + count) % count)}
-          className="absolute left-2 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur-sm transition hover:bg-black/70"
+          className="absolute left-2 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/70 text-white transition hover:bg-black/85"
           aria-label="Previous photo"
         >
           <span className="sr-only">Previous</span>
@@ -57,7 +57,7 @@ export function PhotoCarousel({
         <button
           type="button"
           onClick={() => setIndex((prev) => (prev + 1) % count)}
-          className="absolute right-2 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur-sm transition hover:bg-black/70"
+          className="absolute right-2 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/70 text-white transition hover:bg-black/85"
           aria-label="Next photo"
         >
           <span className="sr-only">Next</span>

@@ -1,10 +1,12 @@
 "use client";
 
 import { createVideo } from "@/app/actions/admin-dashboard";
+import { ArtworkUploadField } from "@/components/admin/artwork-upload-field";
 import { useState, useTransition } from "react";
 
 export function AddVideoForm() {
   const [isPending, startTransition] = useTransition();
+  const [thumbnailUrl, setThumbnailUrl] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [isError, setIsError] = useState(false);
 
@@ -24,6 +26,7 @@ export function AddVideoForm() {
             setMessage("Video added.");
             setIsError(false);
             form.reset();
+            setThumbnailUrl("");
             return;
           }
           setMessage(result.message ?? "Could not add video.");
@@ -65,12 +68,22 @@ export function AddVideoForm() {
           <span className="text-xs text-zinc-400">Thumbnail URL</span>
           <input
             type="url"
-            name="thumbnail_url"
+            value={thumbnailUrl}
+            onChange={(event) => setThumbnailUrl(event.target.value)}
             disabled={isPending}
             placeholder="https://..."
             className="ui-input px-3 py-2 text-sm"
           />
         </label>
+        <div className="sm:col-span-2">
+          <ArtworkUploadField
+            name="thumbnail_url"
+            value={thumbnailUrl}
+            onChange={setThumbnailUrl}
+            disabled={isPending}
+            label="Upload thumbnail"
+          />
+        </div>
       </div>
 
       <label className="mt-3 inline-flex items-center gap-2 text-sm text-zinc-300">

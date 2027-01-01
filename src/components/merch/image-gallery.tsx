@@ -6,7 +6,7 @@ export function ImageGallery({ images, alt }: { images: string[]; alt: string })
   const [active, setActive] = useState(0);
   if (images.length === 0) {
     return (
-      <div className="panel flex aspect-square items-center justify-center text-sm text-zinc-500">
+      <div className="panel flex aspect-square items-center justify-center text-sm text-zinc-400">
         No image
       </div>
     );

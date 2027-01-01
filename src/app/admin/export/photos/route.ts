@@ -1,5 +1,6 @@
 import { buildCsv, csvResponse } from "@/lib/admin/csv";
 import { requireAdminServiceRoleClient } from "@/lib/admin/require-admin";
+import { sortPhotoPostsByDate } from "@/lib/photos/photo-date";
 import type { TableRow } from "@/types/database";
 
 type PhotoRow = TableRow<"photos">;
@@ -11,6 +12,7 @@ const COLUMNS = [
   "link_url",
   "media_urls",
   "published",
+  "event_date",
   "created_at",
 ] as const;
 
@@ -26,13 +28,14 @@ export async function GET() {
       return new Response(error.message, { status: 500 });
     }
 
-    const rows = ((data ?? []) as PhotoRow[]).map((row) => ({
+    const rows = sortPhotoPostsByDate((data ?? []) as PhotoRow[]).map((row) => ({
       id: row.id,
       title: row.title,
       caption: row.caption ?? "",
       link_url: row.link_url ?? "",
       media_urls: Array.isArray(row.media_urls) ? row.media_urls.join("; ") : "",
       published: row.published,
+      event_date: row.event_date ?? "",
       created_at: row.created_at,
     }));
 

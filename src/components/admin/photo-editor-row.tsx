@@ -9,6 +9,7 @@ import {
   PHOTO_GALLERY_LINK_EXPLAINER,
   urlsToTextarea,
 } from "@/lib/photos/media-urls";
+import { photoEventDateInputValue } from "@/lib/photos/photo-date";
 import { uploadPhotoFiles } from "@/lib/photos/upload-photo-files";
 import type { TableRow } from "@/types/database";
 import { useMemo, useRef, useState, useTransition } from "react";
@@ -22,6 +23,7 @@ export function PhotoEditorRow({ post }: { post: PhotoPost }) {
   const [linkUrl, setLinkUrl] = useState(post.link_url ?? "");
   const [mediaUrls, setMediaUrls] = useState(urlsToTextarea(coercePhotoUrls(post.media_urls)));
   const [published, setPublished] = useState(post.published);
+  const [eventDate, setEventDate] = useState(photoEventDateInputValue(post));
   const [message, setMessage] = useState<string | null>(null);
   const [isError, setIsError] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -54,6 +56,17 @@ export function PhotoEditorRow({ post }: { post: PhotoPost }) {
               value={title}
               disabled={isPending}
               onChange={(event) => setTitle(event.target.value)}
+              className="ui-input px-3 py-2 text-sm"
+            />
+          </label>
+          <label className="flex flex-col gap-1.5">
+            <span className="text-xs text-zinc-400">Event date</span>
+            <input
+              type="date"
+              value={eventDate}
+              required
+              disabled={isPending}
+              onChange={(event) => setEventDate(event.target.value)}
               className="ui-input px-3 py-2 text-sm"
             />
           </label>
@@ -160,6 +173,7 @@ export function PhotoEditorRow({ post }: { post: PhotoPost }) {
                 payload.set("title", title);
                 payload.set("caption", caption);
                 payload.set("link_url", linkUrl);
+                payload.set("event_date", eventDate);
                 payload.set("media_urls", nextMediaUrls);
                 if (published) {
                   payload.set("published", "true");

@@ -21,7 +21,7 @@ export default async function AdminPhotosPage() {
     <AdminShell
       email={user.email}
       title="Photo posts"
-      description="Edit gallery posts and upload a showcase photo for each link."
+      description="Set each post date to keep the gallery in order, and upload a showcase photo for each link."
       subnav={PHOTOS_SUBNAV}
       actions={
         <a href="/admin/export/photos" className="ui-btn-ghost inline-flex items-center px-3 py-1.5">

@@ -54,7 +54,7 @@ export default async function ProductPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <Link href="/merch" className="text-sm text-zinc-400 hover:text-white">
+      <Link href="/merch" className="text-sm text-zinc-300 hover:text-white">
         ← TLX Store
       </Link>
       <div className="mt-6 grid gap-10 md:grid-cols-2">
@@ -70,7 +70,7 @@ export default async function ProductPage({ params }: Props) {
           <div className="mt-8">
             <AddToCart product={product} />
           </div>
-          <p className="mt-8 text-sm text-zinc-500">
+          <p className="mt-8 text-sm text-zinc-400">
             Ship anywhere in the US, or pick up free at an upcoming event.
           </p>
         </div>

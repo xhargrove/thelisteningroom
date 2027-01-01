@@ -15,12 +15,20 @@ const config: Config = {
           card: "#171b22",
         },
         accent: {
-          DEFAULT: "#d1d5db",
-          muted: "#9ca3af",
-          dim: "#4b5563",
-          /** Gradient partner for hero / accents (Figma Make palette) */
-          secondary: "#64748b",
+          DEFAULT: "#e4e4e7",
+          muted: "#a1a1aa",
+          dim: "#52525b",
+          secondary: "#a1a1aa",
         },
+      },
+      borderRadius: {
+        sm: "8px",
+        DEFAULT: "12px",
+        md: "12px",
+        lg: "12px",
+        xl: "12px",
+        "2xl": "12px",
+        "3xl": "12px",
       },
       fontFamily: {
         sans: ["var(--font-geist-sans)", "system-ui", "sans-serif"],

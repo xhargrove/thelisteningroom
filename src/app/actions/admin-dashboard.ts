@@ -9,6 +9,8 @@ import {
   requireAdminServiceRoleClient,
 } from "@/lib/admin/require-admin";
 import { parseEventDateTime } from "@/lib/events/event-timezone";
+import { sanitizePublicUrl } from "@/lib/photos/media-urls";
+import { requirePhotoEventDate } from "@/lib/photos/photo-date";
 import { getEventFlyerBucketId } from "@/lib/storage/event-flyer-bucket";
 import { getPhotoPostBucketId } from "@/lib/storage/photo-post-bucket";
 import { friendlySupabaseError } from "@/lib/supabase/friendly-error";
@@ -47,7 +49,7 @@ function parsePhotoUrlList(value: FormDataEntryValue | null): string[] {
 
   const unique = new Set<string>();
   for (const raw of value.split(/\r?\n|,/g)) {
-    const trimmed = raw.trim();
+    const trimmed = sanitizePublicUrl(raw);
     if (!trimmed) continue;
     /** Any valid http(s) URL — same as before strict extension checks. `/photos` only embeds direct image URLs; others show “Open link”. */
     unique.add(requireUrl(trimmed, "Photo URL"));
@@ -359,11 +361,13 @@ export async function createEmbeddedMix(formData: FormData) {
     const titleRaw = formData.get("title");
     const djNameRaw = formData.get("dj_name");
     const mixUrlRaw = formData.get("mix_url");
+    const artworkRaw = formData.get("artwork_url");
     const published = parseBoolean(formData.get("published"));
 
     const title = typeof titleRaw === "string" ? titleRaw.trim() : "";
     const djName = typeof djNameRaw === "string" ? djNameRaw.trim() : "";
     const mixUrl = parseRequiredMixUrl(mixUrlRaw);
+    const artworkUrl = normalizeOptionalText(artworkRaw);
 
     if (!title) {
       return { ok: false as const, message: "Mix title is required." };
@@ -383,6 +387,7 @@ export async function createEmbeddedMix(formData: FormData) {
       dj_name: djName || null,
       mix_url: mixUrl,
       platform: detectMixEmbedPlatform(mixUrl),
+      artwork_url: artworkUrl ? requireUrl(artworkUrl, "Artwork URL") : null,
       published,
     };
 
@@ -394,6 +399,7 @@ export async function createEmbeddedMix(formData: FormData) {
 
     revalidateAdmin("/admin/mixes");
     revalidatePath("/");
+    revalidatePath("/mixes");
     return { ok: true as const };
   } catch (error) {
     return {
@@ -409,12 +415,14 @@ export async function updateEmbeddedMix(formData: FormData) {
     const titleRaw = formData.get("title");
     const djNameRaw = formData.get("dj_name");
     const mixUrlRaw = formData.get("mix_url");
+    const artworkRaw = formData.get("artwork_url");
     const published = parseBoolean(formData.get("published"));
 
     const id = typeof idRaw === "string" ? idRaw.trim() : "";
     const title = typeof titleRaw === "string" ? titleRaw.trim() : "";
     const djName = typeof djNameRaw === "string" ? djNameRaw.trim() : "";
     const mixUrl = parseRequiredMixUrl(mixUrlRaw);
+    const artworkUrl = normalizeOptionalText(artworkRaw);
 
     if (!id) {
       return { ok: false as const, message: "Mix id is missing." };
@@ -437,6 +445,7 @@ export async function updateEmbeddedMix(formData: FormData) {
       dj_name: djName || null,
       mix_url: mixUrl,
       platform: detectMixEmbedPlatform(mixUrl),
+      artwork_url: artworkUrl ? requireUrl(artworkUrl, "Artwork URL") : null,
       published,
       updated_at: new Date().toISOString(),
     };
@@ -449,6 +458,7 @@ export async function updateEmbeddedMix(formData: FormData) {
 
     revalidateAdmin("/admin/mixes");
     revalidatePath("/");
+    revalidatePath("/mixes");
     return { ok: true as const };
   } catch (error) {
     return {
@@ -467,6 +477,7 @@ export async function deleteEmbeddedMix(mixId: string) {
 
   revalidateAdmin("/admin/mixes");
   revalidatePath("/");
+  revalidatePath("/mixes");
   return { ok: true as const };
 }
 
@@ -588,6 +599,7 @@ export async function createPhotoPost(formData: FormData) {
     const linkRaw = formData.get("link_url");
     const mediaRaw = formData.get("media_urls");
     const published = parseBoolean(formData.get("published"));
+    const eventDate = requirePhotoEventDate(formData.get("event_date"));
 
     const title = typeof titleRaw === "string" ? titleRaw.trim() : "";
     if (!title) {
@@ -605,10 +617,11 @@ export async function createPhotoPost(formData: FormData) {
       link_url: normalizeOptionalText(linkRaw),
       media_urls: mediaUrls,
       published,
+      event_date: eventDate,
     };
 
     if (row.link_url) {
-      row.link_url = requireUrl(row.link_url, "Post link");
+      row.link_url = requireUrl(sanitizePublicUrl(row.link_url), "Post link");
     }
 
     const supabase = await requireAdminServiceRoleClient();
@@ -636,6 +649,7 @@ export async function updatePhotoPost(formData: FormData) {
     const linkRaw = formData.get("link_url");
     const mediaRaw = formData.get("media_urls");
     const published = parseBoolean(formData.get("published"));
+    const eventDate = requirePhotoEventDate(formData.get("event_date"));
 
     const id = typeof idRaw === "string" ? idRaw.trim() : "";
     const title = typeof titleRaw === "string" ? titleRaw.trim() : "";
@@ -657,10 +671,11 @@ export async function updatePhotoPost(formData: FormData) {
       link_url: normalizeOptionalText(linkRaw),
       media_urls: mediaUrls,
       published,
+      event_date: eventDate,
     };
 
     if (patch.link_url) {
-      patch.link_url = requireUrl(patch.link_url, "Post link");
+      patch.link_url = requireUrl(sanitizePublicUrl(patch.link_url), "Post link");
     }
 
     const supabase = await requireAdminServiceRoleClient();

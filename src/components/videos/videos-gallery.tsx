@@ -29,7 +29,7 @@ export function VideosGallery({ videos }: { videos: Video[] }) {
       <div className="mx-auto mb-12 max-w-md">
         <div className="relative">
           <svg
-            className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-500"
+            className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-400"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -44,7 +44,7 @@ export function VideosGallery({ videos }: { videos: Video[] }) {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search videos…"
-            className="w-full rounded-xl border border-white/10 bg-white/5 py-3.5 pl-12 pr-4 text-white placeholder:text-zinc-600 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-500/25"
+            className="ui-input w-full py-3.5 pl-12 pr-4"
             aria-label="Search videos by title or category"
           />
         </div>
@@ -52,9 +52,9 @@ export function VideosGallery({ videos }: { videos: Video[] }) {
 
       {filtered.length === 0 ? (
         <div className="py-16 text-center">
-          <div className="inline-flex flex-col items-center gap-4 rounded-2xl border border-white/10 bg-gradient-to-br from-night-card/80 to-night-elevated/50 px-8 py-8">
+          <div className="empty-panel">
             <svg
-              className="h-12 w-12 text-zinc-600"
+              className="h-12 w-12 text-zinc-400"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
