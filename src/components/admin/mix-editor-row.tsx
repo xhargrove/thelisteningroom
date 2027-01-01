@@ -9,6 +9,30 @@ import { useState, useTransition } from "react";
 
 type MixRow = TableRow<"dj_mixes">;
 
+function httpUrl(raw: string): string | null {
+  const value = raw.trim();
+  if (!value) return null;
+  const candidate = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
+function instagramHref(raw: string): string | null {
+  const value = raw.trim();
+  if (!value) return null;
+  if (/^https?:\/\//i.test(value) || /instagram\.com/i.test(value)) {
+    return httpUrl(value);
+  }
+  const handle = value.replace(/^@/, "");
+  if (!/^[A-Za-z0-9._]+$/.test(handle)) return null;
+  return `https://www.instagram.com/${handle}/`;
+}
+
 export function MixEditorRow({ mix }: { mix: MixRow }) {
   const [isPending, startTransition] = useTransition();
   const [djName, setDjName] = useState(mix.dj_name);
@@ -24,6 +48,8 @@ export function MixEditorRow({ mix }: { mix: MixRow }) {
   const [isError, setIsError] = useState(false);
 
   const knownStatus = (DJ_MIX_STATUSES as readonly string[]).includes(status);
+  const mixHref = httpUrl(mixLink);
+  const igHref = instagramHref(instagram);
 
   return (
     <tr className="text-zinc-300">
@@ -64,6 +90,21 @@ export function MixEditorRow({ mix }: { mix: MixRow }) {
           className="ui-input w-full min-w-[12rem] px-2 py-1.5 text-sm"
           aria-label="Mix link"
         />
+        {mixHref ? (
+          <a
+            href={mixHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={mixHref}
+            className="mt-1 inline-block max-w-[16rem] truncate text-xs text-accent hover:underline"
+          >
+            {mixHref}
+          </a>
+        ) : mixLink.trim() ? (
+          <p className="mt-1 text-xs text-zinc-500">Use a full https:// link to open it.</p>
+        ) : (
+          <p className="mt-1 text-xs text-zinc-500">No mix link submitted.</p>
+        )}
       </td>
       <td className="py-3 pr-3 align-top">
         <div className="flex min-w-[9rem] flex-col gap-2">
@@ -83,6 +124,16 @@ export function MixEditorRow({ mix }: { mix: MixRow }) {
             className="ui-input w-full px-2 py-1.5 text-sm"
             aria-label="Instagram"
           />
+          {igHref ? (
+            <a
+              href={igHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block text-xs text-accent hover:underline"
+            >
+              Open Instagram
+            </a>
+          ) : null}
           <input
             value={platform}
             disabled={isPending}

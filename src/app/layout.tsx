@@ -27,6 +27,14 @@ export const metadata: Metadata = {
     template: "%s · The Listening Xperience",
   },
   description: siteDescription,
+  icons: {
+    icon: [
+      { url: "/tlx-icon.png", type: "image/png", sizes: "512x512" },
+      { url: "/tlx-favicon.ico", sizes: "48x48", type: "image/x-icon" },
+    ],
+    shortcut: "/tlx-favicon.ico",
+    apple: "/tlx-apple-icon.png",
+  },
   openGraph: {
     title: "The Listening Xperience",
     description: siteDescription,
@@ -58,6 +66,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
+      <head>
+        <link rel="icon" href="/tlx-icon.png" type="image/png" sizes="512x512" />
+        <link rel="icon" href="/tlx-favicon.ico" sizes="48x48" type="image/x-icon" />
+        <link rel="shortcut icon" href="/tlx-favicon.ico" />
+        <link rel="apple-touch-icon" href="/tlx-apple-icon.png" />
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} min-h-screen bg-night font-sans antialiased`}
       >

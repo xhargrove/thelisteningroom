@@ -132,7 +132,7 @@ export function MixesTable({ mixes }: { mixes: TableRow<"dj_mixes">[] }) {
     <SectionCard
       id="mixes"
       title="DJ mix submissions"
-      description="Review public submissions. Delete spam permanently. Newest uploads appear first."
+      description="Review public submissions. Open each mix link to listen, then update status. Delete spam permanently. Newest uploads appear first."
     >
       <TableShell empty={mixes.length === 0}>
         <table className="min-w-[1180px] w-full text-left text-sm">
