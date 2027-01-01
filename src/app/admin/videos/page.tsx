@@ -21,7 +21,7 @@ export default async function AdminVideosPage() {
     <AdminShell
       email={user.email}
       title="Videos"
-      description="Publish and edit clips that appear on the public videos page."
+      description="Set each video date to keep the library in order, then publish or edit clips."
       subnav={VIDEOS_SUBNAV}
       actions={
         <a href="/admin/export/videos" className="ui-btn-ghost inline-flex items-center px-3 py-1.5">

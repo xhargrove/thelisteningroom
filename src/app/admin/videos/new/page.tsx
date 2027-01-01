@@ -20,7 +20,7 @@ export default async function AdminNewVideoPage() {
     <AdminShell
       email={user.email}
       title="Add video"
-      description="Upload a file or add a video by URL."
+      description="Set the event date, then upload a file or add a video by URL."
       subnav={VIDEOS_SUBNAV}
     >
       {!isServiceRoleConfigured() ? <AdminServiceRoleWarning /> : null}

@@ -7,6 +7,7 @@ import {
   saveMuxVideoEntry,
   startMuxDirectUpload,
 } from "@/app/actions/mux-video";
+import { todayVideoEventDateInput } from "@/lib/videos/video-date";
 
 function sleep(ms: number) {
   return new Promise((r) => setTimeout(r, ms));
@@ -31,6 +32,8 @@ export function MuxUploadForm() {
     const title = titleInput?.value?.trim() ?? "";
     const categoryInput = form.querySelector<HTMLInputElement>('input[name="mux_category"]');
     const category = categoryInput?.value?.trim() ?? "";
+    const dateInput = form.querySelector<HTMLInputElement>('input[name="mux_event_date"]');
+    const eventDate = dateInput?.value?.trim() ?? "";
     const publishedInput = form.querySelector<HTMLInputElement>('input[name="mux_published"]');
 
     if (!file) {
@@ -41,6 +44,11 @@ export function MuxUploadForm() {
     if (!title) {
       setIsError(true);
       setMessage("Title is required.");
+      return;
+    }
+    if (!eventDate) {
+      setIsError(true);
+      setMessage("Set a video date.");
       return;
     }
 
@@ -130,6 +138,7 @@ export function MuxUploadForm() {
         title,
         category: category || null,
         published: Boolean(publishedInput?.checked),
+        eventDate,
       });
 
       setPhase("idle");
@@ -194,6 +203,17 @@ export function MuxUploadForm() {
           <input
             name="mux_category"
             type="text"
+            disabled={busy}
+            className="rounded-md border border-accent-dim/30 bg-night-elevated px-3 py-2 text-sm text-white focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent disabled:opacity-50"
+          />
+        </label>
+        <label className="flex flex-col gap-1.5">
+          <span className="text-xs text-zinc-400">Event date</span>
+          <input
+            name="mux_event_date"
+            type="date"
+            required
+            defaultValue={todayVideoEventDateInput()}
             disabled={busy}
             className="rounded-md border border-accent-dim/30 bg-night-elevated px-3 py-2 text-sm text-white focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent disabled:opacity-50"
           />

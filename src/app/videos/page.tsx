@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { PageHeader } from "@/components/ui/page-header";
 import { VideosGallery } from "@/components/videos/videos-gallery";
+import { sortVideosByDate } from "@/lib/videos/video-date";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { hasSupabasePublicConfig } from "@/lib/supabase/env";
 
@@ -41,7 +42,7 @@ export default async function VideosPage() {
 
   const { data: rows, error } = await supabase
     .from("videos")
-    .select("id, title, video_url, thumbnail_url, category, published, created_at")
+    .select("id, title, video_url, thumbnail_url, category, published, event_date, created_at")
     .eq("published", true)
     .order("created_at", { ascending: false });
 
@@ -55,7 +56,7 @@ export default async function VideosPage() {
     );
   }
 
-  const videos = rows ?? [];
+  const videos = sortVideosByDate(rows ?? []);
 
   return (
     <VideosPageShell>

@@ -181,17 +181,18 @@ export function VideosManager({ videos }: { videos: TableRow<"videos">[] }) {
     <SectionCard
       id="videos"
       title="Video library"
-      description="Edit existing rows in the table (light fields), then Save—scroll the table horizontally to reach Actions. Public /videos shows published items only."
+      description="Set each video date to keep the library in order, then Save. Scroll the table horizontally to reach Actions. Public /videos shows published items only."
     >
       <div className="space-y-5">
         <TableShell empty={videos.length === 0}>
-          <table className="min-w-[1100px] w-full text-left text-sm">
+          <table className="min-w-[1240px] w-full text-left text-sm">
             <thead>
               <tr className="border-b border-white/10 text-xs uppercase tracking-wide text-zinc-400">
                 <th className="pb-3 pr-3 font-medium">Title</th>
                 <th className="pb-3 pr-3 font-medium">Video URL</th>
                 <th className="pb-3 pr-3 font-medium">Thumbnail URL</th>
                 <th className="pb-3 pr-3 font-medium">Category</th>
+                <th className="pb-3 pr-3 font-medium">Event date</th>
                 <th className="pb-3 pr-3 font-medium">Published</th>
                 <th className="pb-3 font-medium text-right">Actions</th>
               </tr>

@@ -11,6 +11,7 @@ import {
 import { parseEventDateTime } from "@/lib/events/event-timezone";
 import { sanitizePublicUrl } from "@/lib/photos/media-urls";
 import { requirePhotoEventDate } from "@/lib/photos/photo-date";
+import { requireVideoEventDate } from "@/lib/videos/video-date";
 import { getEventFlyerBucketId } from "@/lib/storage/event-flyer-bucket";
 import { getPhotoPostBucketId } from "@/lib/storage/photo-post-bucket";
 import { friendlySupabaseError } from "@/lib/supabase/friendly-error";
@@ -212,6 +213,7 @@ export async function setVideoPublished(videoId: string, published: boolean) {
   }
   revalidateAdmin("/admin/videos");
   revalidatePath("/videos");
+  revalidatePath("/");
   return { ok: true as const };
 }
 
@@ -488,6 +490,7 @@ export async function createVideo(formData: FormData) {
     const thumbnailRaw = formData.get("thumbnail_url");
     const categoryRaw = formData.get("category");
     const published = parseBoolean(formData.get("published"));
+    const eventDate = requireVideoEventDate(formData.get("event_date"));
 
     const title = typeof titleRaw === "string" ? titleRaw.trim() : "";
     const videoUrlInput = typeof videoUrlRaw === "string" ? videoUrlRaw.trim() : "";
@@ -505,6 +508,7 @@ export async function createVideo(formData: FormData) {
       thumbnail_url: normalizeOptionalText(thumbnailRaw),
       category: normalizeOptionalText(categoryRaw),
       published,
+      event_date: eventDate,
     };
 
     if (row.thumbnail_url) {
@@ -519,6 +523,7 @@ export async function createVideo(formData: FormData) {
 
     revalidateAdmin("/admin/videos");
     revalidatePath("/videos");
+    revalidatePath("/");
     return { ok: true as const };
   } catch (error) {
     return {
@@ -536,6 +541,7 @@ export async function updateVideo(formData: FormData) {
     const thumbnailRaw = formData.get("thumbnail_url");
     const categoryRaw = formData.get("category");
     const published = parseBoolean(formData.get("published"));
+    const eventDate = requireVideoEventDate(formData.get("event_date"));
 
     const id = typeof idRaw === "string" ? idRaw.trim() : "";
     const title = typeof titleRaw === "string" ? titleRaw.trim() : "";
@@ -557,6 +563,7 @@ export async function updateVideo(formData: FormData) {
       thumbnail_url: normalizeOptionalText(thumbnailRaw),
       category: normalizeOptionalText(categoryRaw),
       published,
+      event_date: eventDate,
     };
 
     if (patch.thumbnail_url) {
@@ -571,6 +578,7 @@ export async function updateVideo(formData: FormData) {
 
     revalidateAdmin("/admin/videos");
     revalidatePath("/videos");
+    revalidatePath("/");
     return { ok: true as const };
   } catch (error) {
     return {
@@ -589,6 +597,7 @@ export async function deleteVideo(videoId: string) {
 
   revalidateAdmin("/admin/videos");
   revalidatePath("/videos");
+  revalidatePath("/");
   return { ok: true as const };
 }
 

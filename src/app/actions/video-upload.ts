@@ -10,6 +10,7 @@ import { friendlySupabaseError } from "@/lib/supabase/friendly-error";
 import { createSupabaseServiceRoleClient } from "@/lib/supabase/service";
 import type { TableInsert } from "@/types/database";
 import { VIDEO_UPLOAD_MAX_BYTES, videoUploadMaxLabel } from "@/lib/videos/upload-limits";
+import { requireVideoEventDate, todayVideoEventDateInput } from "@/lib/videos/video-date";
 
 function sanitizeFileName(name: string): string {
   const base = name.split(/[/\\]/).pop() ?? "video";
@@ -108,6 +109,12 @@ export async function registerUploadedVideo(formData: FormData) {
     const title = typeof titleRaw === "string" ? titleRaw.trim() : "";
     const category =
       typeof categoryRaw === "string" && categoryRaw.trim() ? categoryRaw.trim() : null;
+    const eventDateRaw = formData.get("event_date");
+    const eventDate = requireVideoEventDate(
+      typeof eventDateRaw === "string" && eventDateRaw.trim()
+        ? eventDateRaw
+        : todayVideoEventDateInput(),
+    );
 
     if (!storagePath || !assertSafeStoragePath(storagePath)) {
       return { ok: false as const, message: "Invalid storage path." };
@@ -128,6 +135,7 @@ export async function registerUploadedVideo(formData: FormData) {
       thumbnail_url: null,
       category,
       published,
+      event_date: eventDate,
     };
 
     const { error } = await supabase.from("videos").insert(row);

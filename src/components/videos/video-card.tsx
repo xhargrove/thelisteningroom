@@ -13,6 +13,7 @@ import {
   YOUTUBE_EMBED_ALLOW,
 } from "@/components/videos/lazy-video-iframe";
 import { formatGalleryDate } from "@/lib/dates/format-gallery-date";
+import { videoChronologyIso } from "@/lib/videos/video-date";
 import type { TableRow } from "@/types/database";
 
 type Video = TableRow<"videos">;
@@ -42,7 +43,7 @@ export function VideoCard({ video }: { video: Video; index?: number }) {
     thumbnailUrl: video.thumbnail_url,
   });
   const watchLabel = watchButtonLabel(platform);
-  const posted = formatGalleryDate(video.created_at);
+  const posted = formatGalleryDate(videoChronologyIso(video));
   const category = video.category?.trim();
 
   return (

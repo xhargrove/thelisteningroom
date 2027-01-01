@@ -9,6 +9,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { resolveMixArtworkMap } from "@/lib/mixes/artwork";
 import { loadPublishedEmbeddedMixes } from "@/lib/mixes/load-public-mixes";
 import { publicMixUrl } from "@/lib/mixes/public-mix";
+import { sortVideosByDate } from "@/lib/videos/video-date";
 import {
   publicEventLocation,
   publicEventRsvpLink,
@@ -42,6 +43,8 @@ export default async function HomePage() {
         video_url: string;
         thumbnail_url: string | null;
         category: string | null;
+        event_date: string | null;
+        created_at: string;
       }[]
     | null = null;
   let upcomingEvent:
@@ -64,10 +67,9 @@ export default async function HomePage() {
       loadPublishedEmbeddedMixes(supabase, 6),
       supabase
         .from("videos")
-        .select("id, title, video_url, thumbnail_url, category")
+        .select("id, title, video_url, thumbnail_url, category, event_date, created_at")
         .eq("published", true)
-        .order("created_at", { ascending: false })
-        .limit(6),
+        .order("created_at", { ascending: false }),
       supabase
         .from("events")
         .select(
@@ -80,7 +82,7 @@ export default async function HomePage() {
     ]);
 
     featuredMixes = mixes;
-    featuredVideos = videos ?? [];
+    featuredVideos = sortVideosByDate(videos ?? []).slice(0, 6);
     upcomingEvent = uniquePublicEvents(events ?? [])[0] ?? null;
     mixArtworkById = await resolveMixArtworkMap(
       mixes.map((mix) => ({

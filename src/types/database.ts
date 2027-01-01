@@ -208,6 +208,7 @@ export interface Database {
           thumbnail_url: string | null;
           category: string | null;
           published: boolean;
+          event_date: string | null;
           created_at: string;
         };
         Insert: {
@@ -217,6 +218,7 @@ export interface Database {
           thumbnail_url?: string | null;
           category?: string | null;
           published?: boolean;
+          event_date?: string | null;
           created_at?: string;
         };
         Update: {
@@ -226,6 +228,7 @@ export interface Database {
           thumbnail_url?: string | null;
           category?: string | null;
           published?: boolean;
+          event_date?: string | null;
           created_at?: string;
         };
         Relationships: [];

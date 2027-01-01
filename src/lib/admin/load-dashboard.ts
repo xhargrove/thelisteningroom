@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { sortPhotoPostsByDate } from "@/lib/photos/photo-date";
+import { sortVideosByDate } from "@/lib/videos/video-date";
 import type { TableRow } from "@/types/database";
 
 export type AdminDashboardStats = {
@@ -142,9 +143,10 @@ export async function loadAdminEmbeddedMixes(supabase: SupabaseClient) {
 }
 
 export async function loadAdminVideos(supabase: SupabaseClient) {
-  return loadRows<TableRow<"videos">>(
+  const result = await loadRows<TableRow<"videos">>(
     supabase.from("videos").select("*").order("created_at", { ascending: false }).limit(150),
   );
+  return { ...result, rows: sortVideosByDate(result.rows) };
 }
 
 export async function loadAdminPhotos(supabase: SupabaseClient) {

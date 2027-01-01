@@ -2,6 +2,7 @@
 
 import { createVideo } from "@/app/actions/admin-dashboard";
 import { ArtworkUploadField } from "@/components/admin/artwork-upload-field";
+import { todayVideoEventDateInput } from "@/lib/videos/video-date";
 import { useState, useTransition } from "react";
 
 export function AddVideoForm() {
@@ -52,6 +53,20 @@ export function AddVideoForm() {
             disabled={isPending}
             className="ui-input px-3 py-2 text-sm"
           />
+        </label>
+        <label className="flex flex-col gap-1.5">
+          <span className="text-xs text-zinc-400">Event date</span>
+          <input
+            type="date"
+            name="event_date"
+            required
+            defaultValue={todayVideoEventDateInput()}
+            disabled={isPending}
+            className="ui-input px-3 py-2 text-sm"
+          />
+          <span className="text-xs leading-snug text-zinc-500">
+            Newest dates appear first on the videos page.
+          </span>
         </label>
         <label className="flex flex-col gap-1.5 sm:col-span-2">
           <span className="text-xs text-zinc-400">Video URL</span>

@@ -3,6 +3,7 @@
 import { updateVideo } from "@/app/actions/admin-dashboard";
 import { ArtworkUploadField } from "@/components/admin/artwork-upload-field";
 import { DeleteVideoButton } from "@/components/admin/delete-video-button";
+import { videoEventDateInputValue } from "@/lib/videos/video-date";
 import type { TableRow } from "@/types/database";
 import { useState, useTransition } from "react";
 
@@ -14,6 +15,7 @@ export function VideoEditorRow({ video }: { video: Video }) {
   const [videoUrl, setVideoUrl] = useState(video.video_url);
   const [thumbnailUrl, setThumbnailUrl] = useState(video.thumbnail_url ?? "");
   const [category, setCategory] = useState(video.category ?? "");
+  const [eventDate, setEventDate] = useState(videoEventDateInputValue(video));
   const [published, setPublished] = useState(video.published);
   const [message, setMessage] = useState<string | null>(null);
   const [isError, setIsError] = useState(false);
@@ -70,6 +72,16 @@ export function VideoEditorRow({ video }: { video: Video }) {
         />
       </td>
       <td className="py-3 pr-3 align-top">
+        <input
+          type="date"
+          value={eventDate}
+          required
+          disabled={isPending}
+          onChange={(event) => setEventDate(event.target.value)}
+          className="ui-input w-full min-w-[9.5rem] px-2 py-1.5 text-sm"
+        />
+      </td>
+      <td className="py-3 pr-3 align-top">
         <label className="inline-flex items-center gap-2 text-sm text-zinc-300">
           <input
             type="checkbox"
@@ -93,6 +105,7 @@ export function VideoEditorRow({ video }: { video: Video }) {
               payload.set("video_url", videoUrl);
               payload.set("thumbnail_url", thumbnailUrl);
               payload.set("category", category);
+              payload.set("event_date", eventDate);
               if (published) {
                 payload.set("published", "true");
               }

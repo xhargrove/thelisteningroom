@@ -6,6 +6,7 @@ import {
   requireAdminServiceRoleClient,
 } from "@/lib/admin/require-admin";
 import { hasMuxCredentials, muxGet, muxPost } from "@/lib/mux/mux-api";
+import { requireVideoEventDate } from "@/lib/videos/video-date";
 import type { TableInsert } from "@/types/database";
 
 /** Step 1: create a Mux direct upload URL (admin + Mux env). */
@@ -108,6 +109,7 @@ export async function saveMuxVideoEntry(payload: {
   title: string;
   category: string | null;
   published: boolean;
+  eventDate: string;
 }): Promise<{ ok: true } | { ok: false; message: string }> {
   try {
     const supabase = await requireAdminServiceRoleClient();
@@ -123,6 +125,7 @@ export async function saveMuxVideoEntry(payload: {
     }
 
     const category = payload.category?.trim() ? payload.category.trim() : null;
+    const eventDate = requireVideoEventDate(payload.eventDate);
 
     const video_url = `https://player.mux.com/${playbackId}`;
 
@@ -132,6 +135,7 @@ export async function saveMuxVideoEntry(payload: {
       thumbnail_url: null,
       category,
       published: payload.published,
+      event_date: eventDate,
     };
 
     const { error } = await supabase.from("videos").insert(row);
