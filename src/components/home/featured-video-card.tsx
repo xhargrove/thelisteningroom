@@ -22,7 +22,7 @@ export function FeaturedVideoCard({ video }: { video: FeaturedVideoCardVideo }) 
   const djName = publicVideoDjName(video.title);
 
   return (
-    <article className="panel-subtle flex h-full flex-col overflow-hidden">
+    <article className="home-surface flex h-full flex-col overflow-hidden">
       {platform === "youtube" && youtubeEmbedUrl ? (
         <LazyVideoIframe
           embedSrc={youtubeEmbedUrl}

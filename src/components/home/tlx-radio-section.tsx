@@ -11,16 +11,16 @@ export function TlxRadioSection({
 }) {
   return (
     <section
-      className="border-t border-white/10 bg-night py-14 sm:py-16"
+      className="border-t border-white/10 bg-night py-16 sm:py-20"
       aria-labelledby="tlx-radio-heading"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="flex flex-col items-center gap-3 text-center sm:flex-row sm:items-end sm:justify-between sm:text-left">
+        <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 id="tlx-radio-heading" className="section-title sm:text-left">
+            <h2 id="tlx-radio-heading" className="section-title text-left">
               TLX Radio
             </h2>
-            <p className="section-lead sm:mx-0 sm:text-left">
+            <p className="section-lead mx-0 text-left">
               Listen to the latest published set from The Listening Xperience.
             </p>
           </div>

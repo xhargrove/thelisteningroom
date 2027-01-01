@@ -35,7 +35,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-night">
-      <div className="relative z-50 mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+      <div className="relative z-50 mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Link
           href="/"
           className="flex shrink-0 items-center gap-3"
@@ -46,7 +46,7 @@ export function SiteHeader() {
             alt="The Listening Xperience"
             width={851}
             height={315}
-            className="h-10 w-auto sm:h-12"
+            className="h-14 w-auto sm:h-16 lg:h-[4.5rem]"
             priority
           />
         </Link>

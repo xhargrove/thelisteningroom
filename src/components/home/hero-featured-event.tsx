@@ -32,7 +32,7 @@ export function HeroFeaturedEvent({
     const venue = publicEventLocation(event.location);
 
     return (
-      <article className="ui-card grid h-full w-full overflow-hidden sm:grid-cols-[minmax(0,42%)_minmax(0,1fr)]">
+      <article className="home-surface grid h-full w-full overflow-hidden sm:grid-cols-[minmax(0,42%)_minmax(0,1fr)]">
         <div className="relative aspect-[4/5] w-full bg-night-elevated">
           {flyerUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -79,7 +79,7 @@ export function HeroFeaturedEvent({
 
           <Link
             href="/events"
-            className="ui-btn-primary inline-flex w-full self-start px-5 py-2.5 sm:w-auto"
+            className="home-btn w-full self-start px-5 py-2.5 sm:w-auto"
           >
             Event details
           </Link>
@@ -93,7 +93,7 @@ export function HeroFeaturedEvent({
     const djName = publicMixDjName(fallbackMix.dj_name, fallbackMix.title);
 
     return (
-      <article className="ui-card flex h-full w-full flex-col justify-between p-6 sm:p-7">
+      <article className="home-surface flex h-full w-full flex-col justify-between p-6 sm:p-7">
         <div className="space-y-4">
           <p className="page-kicker mb-0">Featured DJ</p>
           <h2 className="text-2xl font-semibold leading-snug text-white">
@@ -107,11 +107,11 @@ export function HeroFeaturedEvent({
             href={mixUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="ui-btn-primary inline-flex items-center justify-center px-5 py-2.5"
+            className="home-btn px-5 py-2.5"
           >
             Listen to the set
           </a>
-          <Link href="/events" className="ui-btn-ghost inline-flex items-center justify-center px-5 py-2.5">
+          <Link href="/events" className="ui-btn-ghost rounded-[4px] px-5 py-2.5">
             View events
           </Link>
         </div>
@@ -120,7 +120,7 @@ export function HeroFeaturedEvent({
   }
 
   return (
-    <article className="ui-card flex h-full w-full flex-col justify-center p-6 sm:p-8">
+    <article className="home-surface flex h-full w-full flex-col justify-center p-6 sm:p-8">
       <p className="page-kicker mb-0">Upcoming event</p>
       <h2 className="mt-3 text-2xl font-semibold text-white">No upcoming event yet</h2>
       <p className="mt-3 max-w-md text-sm leading-relaxed text-zinc-300">
@@ -128,10 +128,10 @@ export function HeroFeaturedEvent({
         meantime.
       </p>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-        <Link href="/events" className="ui-btn-primary inline-flex items-center justify-center px-5 py-2.5">
+        <Link href="/events" className="home-btn px-5 py-2.5">
           View events
         </Link>
-        <Link href="/videos" className="ui-btn-ghost inline-flex items-center justify-center px-5 py-2.5">
+        <Link href="/videos" className="ui-btn-ghost rounded-[4px] px-5 py-2.5">
           Watch sets
         </Link>
       </div>

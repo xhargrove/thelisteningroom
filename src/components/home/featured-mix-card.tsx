@@ -26,7 +26,7 @@ export function FeaturedMixCard({
     : embed.label;
 
   return (
-    <article className="panel-subtle flex h-full flex-col overflow-hidden">
+    <article className="home-surface flex h-full flex-col overflow-hidden">
       {embed.embedSrc ? (
         <LazyMixEmbed
           embedSrc={embed.embedSrc}

@@ -285,7 +285,7 @@ export function EmailSignupForm({ source, variant = "section" }: EmailSignupForm
       <button
         type="submit"
         disabled={isPending}
-        className="ui-btn-primary w-full px-6 py-3 disabled:cursor-not-allowed"
+        className={`${variant === "section" ? "home-btn" : "ui-btn-primary"} w-full px-6 py-3 disabled:cursor-not-allowed`}
       >
         {isPending ? "Joining…" : "Join the list"}
       </button>
@@ -298,7 +298,7 @@ export function EmailSignupForm({ source, variant = "section" }: EmailSignupForm
 
   return (
     <section
-      className="border-t border-white/10 bg-night-elevated py-14 sm:py-16"
+      className="border-t border-white/10 bg-night-elevated py-16 sm:py-20"
       aria-labelledby="email-signup-heading"
     >
       <div className="mx-auto max-w-md px-4 sm:px-6">
