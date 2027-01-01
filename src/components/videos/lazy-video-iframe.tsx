@@ -15,13 +15,20 @@ type LazyVideoIframeProps = {
   /** Prefer DB thumbnail; otherwise pass YouTube poster URL from `getYouTubePosterUrl`. */
   posterUrl?: string | null;
   allow: string;
+  fallbackLabel?: string | null;
 };
 
 /**
  * Mounts the embed only after the user clicks play. Avoids dozens of YouTube players / WebGL
  * contexts on gallery pages and reduces Permissions-Policy noise from embedded scripts.
  */
-export function LazyVideoIframe({ embedSrc, title, posterUrl, allow }: LazyVideoIframeProps) {
+export function LazyVideoIframe({
+  embedSrc,
+  title,
+  posterUrl,
+  allow,
+  fallbackLabel,
+}: LazyVideoIframeProps) {
   const [active, setActive] = useState(false);
   const [posterFailed, setPosterFailed] = useState(false);
   const showPoster = Boolean(posterUrl) && !posterFailed;
@@ -56,7 +63,11 @@ export function LazyVideoIframe({ embedSrc, title, posterUrl, allow }: LazyVideo
           onError={() => setPosterFailed(true)}
         />
       ) : (
-        <div className="absolute inset-0 bg-night-elevated" aria-hidden />
+        <div className="absolute inset-0 flex items-end bg-night-elevated p-4" aria-hidden>
+          <span className="text-lg font-semibold text-white">
+            {fallbackLabel?.trim() || title}
+          </span>
+        </div>
       )}
       <span className="relative z-10 flex h-14 w-14 items-center justify-center rounded-full border border-white/20 bg-black/70 text-white transition group-hover:border-white/40">
         <svg viewBox="0 0 24 24" className="ml-0.5 h-7 w-7" fill="currentColor" aria-hidden>

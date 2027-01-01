@@ -112,7 +112,7 @@ export function HeroFeaturedEvent({
             Listen to the set
           </a>
           <Link href="/events" className="ui-btn-ghost inline-flex items-center justify-center px-5 py-2.5">
-            Event details
+            View events
           </Link>
         </div>
       </article>
@@ -129,7 +129,7 @@ export function HeroFeaturedEvent({
       </p>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
         <Link href="/events" className="ui-btn-primary inline-flex items-center justify-center px-5 py-2.5">
-          Event details
+          View events
         </Link>
         <Link href="/videos" className="ui-btn-ghost inline-flex items-center justify-center px-5 py-2.5">
           Watch sets

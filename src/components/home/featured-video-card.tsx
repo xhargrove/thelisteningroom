@@ -2,11 +2,7 @@ import { ArtworkImage } from "@/components/media/artwork-image";
 import { LazyVideoIframe, YOUTUBE_EMBED_ALLOW } from "@/components/videos/lazy-video-iframe";
 import { publicVideoDjName } from "@/lib/mixes/public-mix";
 import { resolveVideoArtworkUrl } from "@/lib/videos/artwork";
-import {
-  detectVideoPlatform,
-  getYouTubeEmbedUrl,
-  watchButtonLabel,
-} from "@/lib/videos/platform";
+import { detectVideoPlatform, getYouTubeEmbedUrl } from "@/lib/videos/platform";
 
 export type FeaturedVideoCardVideo = {
   id: string;
@@ -33,6 +29,7 @@ export function FeaturedVideoCard({ video }: { video: FeaturedVideoCardVideo }) 
           title={video.title}
           posterUrl={artworkUrl}
           allow={YOUTUBE_EMBED_ALLOW}
+          fallbackLabel={djName}
         />
       ) : artworkUrl ? (
         <ArtworkImage src={artworkUrl} fallbackLabel={djName ?? video.title} />
@@ -45,15 +42,9 @@ export function FeaturedVideoCard({ video }: { video: FeaturedVideoCardVideo }) 
       <div className="flex flex-1 flex-col p-5">
         {djName ? (
           <p className="text-lg font-semibold tracking-tight text-white">{djName}</p>
-        ) : video.category?.trim() ? (
-          <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
-            {video.category}
-          </p>
         ) : null}
         <h3
-          className={`line-clamp-3 text-sm leading-relaxed text-zinc-300 ${
-            djName || video.category?.trim() ? "mt-1" : ""
-          }`}
+          className={`line-clamp-3 text-sm leading-relaxed text-zinc-300 ${djName ? "mt-1" : ""}`}
           title={video.title}
         >
           {video.title}
@@ -65,7 +56,7 @@ export function FeaturedVideoCard({ video }: { video: FeaturedVideoCardVideo }) 
             rel="noopener noreferrer"
             className="text-sm font-semibold text-zinc-200 underline-offset-4 transition hover:text-white hover:underline"
           >
-            {watchButtonLabel(platform)}
+            Watch
           </a>
         </div>
       </div>

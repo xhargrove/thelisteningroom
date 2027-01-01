@@ -41,13 +41,13 @@ export default async function JoinPage({ searchParams }: JoinPageProps) {
           aria-label="Explore the site"
         >
           <Link href="/events" className="text-zinc-300 transition hover:text-white">
-            Upcoming events
+            View events
           </Link>
           <Link href="/videos" className="text-zinc-300 transition hover:text-white">
             Watch sets
           </Link>
           <Link href="/submit-mix" className="text-zinc-300 transition hover:text-white">
-            Submit a mix
+            Submit mix
           </Link>
         </nav>
       </div>

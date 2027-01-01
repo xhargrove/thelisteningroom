@@ -3,8 +3,9 @@ import { EmailSignupForm } from "@/components/email-signup-form";
 import { FeaturedMixCard } from "@/components/home/featured-mix-card";
 import { FeaturedVideoCard } from "@/components/home/featured-video-card";
 import { HeroFeaturedEvent } from "@/components/home/hero-featured-event";
+import { TlxRadioSection } from "@/components/home/tlx-radio-section";
 import { formatEventDate } from "@/lib/events/format-event-date";
-import { TLX_SOCIAL_LINKS } from "@/lib/social-links";
+import { homepageEventDescription } from "@/lib/events/homepage-event-copy";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { resolveMixArtworkMap } from "@/lib/mixes/artwork";
 import { loadPublishedEmbeddedMixes } from "@/lib/mixes/load-public-mixes";
@@ -94,6 +95,8 @@ export default async function HomePage() {
   }
 
   const upcomingEventRsvp = upcomingEvent ? publicEventRsvpLink(upcomingEvent.rsvp_link) : null;
+  const upcomingEventExcerpt = homepageEventDescription(upcomingEvent?.description);
+  const radioMix = featuredMixes?.[0] ?? null;
 
   return (
     <div>
@@ -137,29 +140,7 @@ export default async function HomePage() {
                     <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
                     <path d="M16 2v4M8 2v4M3 10h18" />
                   </svg>
-                  Upcoming events
-                </Link>
-              </div>
-
-              <dl className="grid grid-cols-3 gap-3 border-t border-white/10 pt-6">
-                {HOME_PLATFORM_STATS.map((stat) => (
-                  <div key={stat.label} className="panel-subtle px-3 py-3 sm:px-4">
-                    <dt className="text-xs font-medium uppercase tracking-wider text-zinc-400">
-                      {stat.label}
-                    </dt>
-                    <dd className="mt-1 text-2xl font-bold tabular-nums text-white sm:text-3xl">
-                      {stat.value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-
-              <div>
-                <Link
-                  href="/submit-mix"
-                  className="text-sm font-semibold text-zinc-200 underline-offset-4 transition hover:text-white hover:underline"
-                >
-                  Submit a mix for review →
+                  View events
                 </Link>
               </div>
             </div>
@@ -173,6 +154,90 @@ export default async function HomePage() {
           </div>
         </section>
       </div>
+
+      <section
+        className="border-t border-white/10 bg-night-elevated py-10 sm:py-12"
+        aria-labelledby="platform-stats-heading"
+      >
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <h2 id="platform-stats-heading" className="sr-only">
+            Platform statistics
+          </h2>
+          <dl className="grid grid-cols-3 gap-3">
+            {HOME_PLATFORM_STATS.map((stat) => (
+              <div key={stat.label} className="panel-subtle px-3 py-4 text-center sm:px-4">
+                <dt className="text-xs font-medium uppercase tracking-wider text-zinc-400">
+                  {stat.label}
+                </dt>
+                <dd className="mt-1 text-2xl font-bold tabular-nums text-white sm:text-3xl">
+                  {stat.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <section
+        className="border-t border-white/10 bg-night py-14 sm:py-16"
+        aria-labelledby="upcoming-event-heading"
+      >
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <h2 id="upcoming-event-heading" className="section-title text-center">
+            Upcoming Xperience
+          </h2>
+
+          {!hasSupabaseConfig ? (
+            <p className="mt-8 text-center text-sm text-zinc-400">
+              Add Supabase environment variables to load upcoming events.
+            </p>
+          ) : upcomingEvent ? (
+            <article className="panel mx-auto mt-8 max-w-2xl p-6 sm:p-7">
+              {upcomingEvent.flyer_image_url?.trim() ? (
+                <div className="mb-6 overflow-hidden rounded-lg border border-white/10 bg-black/30">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={upcomingEvent.flyer_image_url.trim()}
+                    alt={`${upcomingEvent.title} flyer`}
+                    className="mx-auto aspect-[9/16] h-auto w-full max-w-sm object-cover"
+                    loading="lazy"
+                  />
+                </div>
+              ) : null}
+              <time className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
+                {formatEventDate(upcomingEvent.event_date)}
+              </time>
+              <h3 className="mt-2 text-2xl font-semibold text-white">{upcomingEvent.title}</h3>
+              <p className="mt-2 text-sm font-medium text-zinc-200">
+                {publicEventLocation(upcomingEvent.location)}
+              </p>
+              {upcomingEventExcerpt ? (
+                <p className="mt-4 text-sm leading-relaxed text-zinc-300">{upcomingEventExcerpt}</p>
+              ) : null}
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                {upcomingEventRsvp ? (
+                  <a
+                    href={upcomingEventRsvp}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ui-btn-primary inline-flex items-center justify-center px-5 py-2.5"
+                  >
+                    RSVP
+                  </a>
+                ) : null}
+                <Link
+                  href="/events"
+                  className="ui-btn-ghost inline-flex items-center justify-center px-5 py-2.5"
+                >
+                  Event details
+                </Link>
+              </div>
+            </article>
+          ) : (
+            <p className="mt-8 text-center text-sm text-zinc-400">No upcoming events yet.</p>
+          )}
+        </div>
+      </section>
 
       <section
         className="border-t border-white/10 bg-night-elevated py-14 sm:py-16"
@@ -254,73 +319,15 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section
-        className="border-t border-white/10 bg-night-elevated py-14 sm:py-16"
-        aria-labelledby="upcoming-event-heading"
-      >
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <h2 id="upcoming-event-heading" className="section-title text-center">
-            Upcoming event
-          </h2>
-
-          {!hasSupabaseConfig ? (
-            <p className="mt-8 text-center text-sm text-zinc-400">
-              Add Supabase environment variables to load upcoming events.
-            </p>
-          ) : upcomingEvent ? (
-            <article className="panel mx-auto mt-8 max-w-2xl p-6 sm:p-7">
-              {upcomingEvent.flyer_image_url?.trim() ? (
-                <div className="mb-6 overflow-hidden rounded-lg border border-white/10 bg-black/30">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={upcomingEvent.flyer_image_url.trim()}
-                    alt={`${upcomingEvent.title} flyer`}
-                    className="mx-auto aspect-[9/16] h-auto w-full max-w-sm object-cover"
-                    loading="lazy"
-                  />
-                </div>
-              ) : null}
-              <time className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
-                {formatEventDate(upcomingEvent.event_date)}
-              </time>
-              <h3 className="mt-2 text-2xl font-semibold text-white">{upcomingEvent.title}</h3>
-              <p className="mt-2 text-sm font-medium text-zinc-200">
-                {publicEventLocation(upcomingEvent.location)}
-              </p>
-              {upcomingEvent.description?.trim() ? (
-                <p className="mt-4 text-sm leading-relaxed text-zinc-300">
-                  {upcomingEvent.description}
-                </p>
-              ) : null}
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                {upcomingEventRsvp ? (
-                  <a
-                    href={upcomingEventRsvp}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="ui-btn-primary inline-flex items-center justify-center px-5 py-2.5"
-                  >
-                    RSVP
-                  </a>
-                ) : null}
-                <Link
-                  href="/events"
-                  className="ui-btn-ghost inline-flex items-center justify-center px-5 py-2.5"
-                >
-                  View all events
-                </Link>
-              </div>
-            </article>
-          ) : (
-            <p className="mt-8 text-center text-sm text-zinc-400">No upcoming events yet.</p>
-          )}
-        </div>
-      </section>
+      <TlxRadioSection
+        mix={radioMix}
+        artworkUrl={radioMix ? (mixArtworkById[radioMix.id] ?? null) : null}
+      />
 
       <EmailSignupForm />
 
       <section className="border-t border-white/10 bg-night py-14 sm:py-16">
-        <div className="mx-auto grid max-w-6xl gap-5 px-4 sm:grid-cols-2 sm:px-6">
+        <div className="mx-auto max-w-2xl px-4 sm:px-6">
           <article className="panel-subtle p-6">
             <h2 className="text-2xl font-semibold text-white">Submit your mix</h2>
             <p className="mt-2 text-sm leading-relaxed text-zinc-300">
@@ -332,39 +339,6 @@ export default async function HomePage() {
             >
               Submit mix
             </Link>
-          </article>
-
-          <article className="panel-subtle p-6">
-            <h2 className="text-2xl font-semibold text-white">Follow us</h2>
-            <p className="mt-2 text-sm leading-relaxed text-zinc-300">
-              Stay tuned for drops, event announcements, and room highlights.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-2.5">
-              <a
-                href={TLX_SOCIAL_LINKS.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ui-btn-ghost inline-flex items-center justify-center px-4 py-2"
-              >
-                Instagram
-              </a>
-              <a
-                href={TLX_SOCIAL_LINKS.youtube}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ui-btn-ghost inline-flex items-center justify-center px-4 py-2"
-              >
-                YouTube
-              </a>
-              <a
-                href={TLX_SOCIAL_LINKS.tiktok}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ui-btn-ghost inline-flex items-center justify-center px-4 py-2"
-              >
-                TikTok
-              </a>
-            </div>
           </article>
         </div>
       </section>

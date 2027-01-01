@@ -71,7 +71,7 @@ export function VideosGallery({ videos }: { videos: Video[] }) {
           </div>
         </div>
       ) : (
-        <ul className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((video, index) => (
             <li key={video.id}>
               <VideoCard video={video} index={index} />

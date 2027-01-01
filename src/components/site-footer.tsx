@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { PUBLIC_NAV } from "@/lib/site-nav";
+import { TLX_SOCIAL_LINKS } from "@/lib/social-links";
 
 export function SiteFooter() {
   return (
@@ -8,15 +10,38 @@ export function SiteFooter() {
           © {new Date().getFullYear()} The Listening Xperience
         </p>
         <div className="flex flex-wrap gap-4 text-sm text-zinc-300">
-          <Link href="/events" className="transition hover:text-white">
-            Events
-          </Link>
-          <Link href="/merch" className="transition hover:text-white">
-            TLX Store
-          </Link>
+          {PUBLIC_NAV.filter((item) => item.href !== "/").map(({ href, label }) => (
+            <Link key={href} href={href} className="transition hover:text-white">
+              {label}
+            </Link>
+          ))}
           <Link href="/submit-mix" className="transition hover:text-white">
             Submit mix
           </Link>
+          <a
+            href={TLX_SOCIAL_LINKS.instagram}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition hover:text-white"
+          >
+            Instagram
+          </a>
+          <a
+            href={TLX_SOCIAL_LINKS.youtube}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition hover:text-white"
+          >
+            YouTube
+          </a>
+          <a
+            href={TLX_SOCIAL_LINKS.tiktok}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition hover:text-white"
+          >
+            TikTok
+          </a>
         </div>
       </div>
     </footer>
