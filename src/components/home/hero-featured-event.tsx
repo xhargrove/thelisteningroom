@@ -33,13 +33,13 @@ export function HeroFeaturedEvent({
 
     return (
       <article className="ui-card grid h-full w-full overflow-hidden sm:grid-cols-[minmax(0,42%)_minmax(0,1fr)]">
-        <div className="relative h-[240px] w-full bg-night-elevated sm:h-full sm:min-h-[280px]">
+        <div className="relative aspect-[4/5] w-full bg-night-elevated">
           {flyerUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={flyerUrl}
               alt={`${event.title} flyer`}
-              className="absolute inset-0 h-full w-full object-cover object-top"
+              className="h-full w-full object-contain"
             />
           ) : (
             <div className="flex h-full min-h-[220px] items-end p-5">

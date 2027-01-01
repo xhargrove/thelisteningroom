@@ -13,13 +13,13 @@ export function EventCard({ event, featured = false }: { event: Event; featured?
 
   return (
     <article className="group grid overflow-hidden rounded-lg border border-white/10 bg-night-card transition hover:border-white/20 lg:grid-cols-2 lg:gap-0">
-      <div className="relative aspect-video overflow-hidden bg-night-elevated lg:aspect-auto lg:min-h-[300px]">
+      <div className="relative aspect-[4/5] overflow-hidden bg-night-elevated">
         {flyerUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={flyerUrl}
             alt={`${event.title} flyer`}
-            className="h-full w-full object-cover"
+            className="h-full w-full object-contain"
             loading="lazy"
           />
         ) : (

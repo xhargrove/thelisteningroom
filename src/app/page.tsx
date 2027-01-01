@@ -199,7 +199,7 @@ export default async function HomePage() {
                   <img
                     src={upcomingEvent.flyer_image_url.trim()}
                     alt={`${upcomingEvent.title} flyer`}
-                    className="mx-auto aspect-[9/16] h-auto w-full max-w-sm object-cover"
+                    className="mx-auto aspect-[4/5] h-auto w-full max-w-sm object-contain"
                     loading="lazy"
                   />
                 </div>
